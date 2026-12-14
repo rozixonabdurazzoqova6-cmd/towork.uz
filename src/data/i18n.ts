@@ -1,0 +1,530 @@
+import type { Language } from '../types/interview';
+
+export interface Translations {
+  brandTag: string;
+  steps: {
+    1: string;
+    2: string;
+    3: string;
+    4: string;
+  };
+  hero: {
+    badge: string;
+    titleStart: string;
+    titleHighlight: string;
+    subtitle: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    previewLabel: string;
+    previewResumeTag: string;
+    previewQuestion: string;
+    previewCoachingBadge: string;
+    previewCoachingText: string;
+  };
+  differentiators: {
+    heading: string;
+    subheading: string;
+    items: {
+      title: string;
+      desc: string;
+    }[];
+  };
+  setup: {
+    heading: string;
+    subheading: string;
+    directionLabel: string;
+    difficultyLabel: string;
+    personaLabel: string;
+    startBtn: string;
+  };
+  pipeline: {
+    heading: string;
+    steps: {
+      step: string;
+      title: string;
+      desc: string;
+    }[];
+  };
+  footer: {
+    teamTitle: string;
+    teamDesc: string;
+    mvpNote: string;
+  };
+  resume: {
+    back: string;
+    heading: string;
+    subheading: string;
+    dropTitle: string;
+    dropSubtitle: string;
+    dropLimit: string;
+    sampleBtn: string;
+    manualToggleShow: string;
+    manualToggleHide: string;
+    manualPlaceholder: string;
+    manualAnalyzeBtn: string;
+    errorInvalidType: string;
+    errorTooLarge: string;
+    errorEmptyPdf: string;
+    errorEmptyText: string;
+    securityTitle: string;
+    securityDesc: string;
+    phonesMasked: string;
+    emailsMasked: string;
+    addressesMasked: string;
+    skillsTitle: string;
+    projectsTitle: string;
+    jsonToggle: string;
+    maskedTextTitle: string;
+    startInterviewBtn: string;
+    noResumeHint: string;
+  };
+  interview: {
+    questionOf: string;
+    elapsed: string;
+    contextTitle: string;
+    targetSkillLabel: string;
+    detectedProjectsLabel: string;
+    hintToggle: string;
+    demoFillBtn: string;
+    inputPlaceholder: string;
+    sendBtn: string;
+    wordsLabel: string;
+    minWordsHint: string;
+    thinkingText: string;
+    buildingReportTitle: string;
+    buildingReportDesc: string;
+    exitBtn: string;
+  };
+  report: {
+    heading: string;
+    subheading: string;
+    overallTitle: string;
+    outOfTen: string;
+    durationLabel: string;
+    rubricTitle: string;
+    rubricLabels: {
+      technicalDepth: string;
+      starStructure: string;
+      resumeDefense: string;
+      communicationClarity: string;
+    };
+    strengthsTitle: string;
+    improvementsTitle: string;
+    coachingTitle: string;
+    yourAnswerLabel: string;
+    mistakesLabel: string;
+    idealAnswerLabel: string;
+    printBtn: string;
+    downloadJsonBtn: string;
+    tryPersonaBtn: string;
+    restartBtn: string;
+  };
+}
+
+export const I18N: Record<Language, Translations> = {
+  uz: {
+    brandTag: 'AI Interview Coach • MVP v1.0',
+    steps: {
+      1: '1. Yo‘nalish',
+      2: '2. Rezyume',
+      3: '3. Intervyu',
+      4: '4. Tahlil',
+    },
+    hero: {
+      badge: 'Algorix Team • EdTech / HRTech',
+      titleStart: 'Rezyumengiz asosida real texnik va HR intervyularda ',
+      titleHighlight: 'ishonch bilan o‘ting',
+      subtitle:
+        'PDF rezyumengizni yuklang — AI loyihalaringiz va texnologiyalaringizni chuqur tahlil qilib, 5 ta maqsadli savol beradi, xatolarni ko‘rsatadi va har bir savolga Ideal javob shablonini o‘rgatadi.',
+      ctaPrimary: 'Intervyuni boshlash',
+      ctaSecondary: 'Qanday ishlaydi?',
+      previewLabel: 'Jonli Deep-Dive Savol Namunasi',
+      previewResumeTag: 'PDF Rezyume → JSON Profil: PostgreSQL, FastAPI, Redis',
+      previewQuestion:
+        '“Rezyumengizda PostgreSQL bilan ishlaganingizni yozibsiz. 1 million qatorli jadvalda so‘rov sekinlashsa, qanday qadamlar bilan optimizatsiya qilasiz?”',
+      previewCoachingBadge: 'Active Coaching (STAR + Texnik)',
+      previewCoachingText:
+        'EXPLAIN ANALYZE → B-Tree/Composite indeks → N+1 muammosini yechish → Redis keshlash.',
+    },
+    differentiators: {
+      heading: 'Nega oddiy ChatGPT emas, aynan towork.uz?',
+      subheading: 'Umumiy savollar o‘rniga rezyumengizga bog‘langan tuzilgan baholash va coaching tizimi.',
+      items: [
+        {
+          title: 'Rezyume Deep-Dive Tahlil',
+          desc: 'Rezyumengiz tizimli JSON profilga ajratiladi va AI aynan siz yozgan loyiha hamda texnologiyalarni “kovlab” chuqur savollar beradi.',
+        },
+        {
+          title: 'O‘rgatuvchi Rejim (Active Coaching)',
+          desc: 'Har bir javobdan keyin shunchaki ball emas, balki HR va Senior muhandis kutgan aniq javob shabloni (STAR metodi va texnik asos) beriladi.',
+        },
+        {
+          title: 'Xavfsizlik va Ko‘p Tillilik',
+          desc: 'Telefon, email va manzillar avtomatik maskalanadi (PII Filter). O‘zbek, rus va ingliz tillarida mahalliy bozor rubrikasi ishlaydi.',
+        },
+      ],
+    },
+    setup: {
+      heading: 'Intervyu sozlamalarini tanlang',
+      subheading: 'Yo‘nalish, qiyinlik darajasi va suhbatdosh personasini belgilang — keyingi qadamda rezyume yuklanadi.',
+      directionLabel: '1. Yo‘nalishni tanlang',
+      difficultyLabel: '2. Qiyinlik darajasi',
+      personaLabel: '3. Suhbatdosh personasi (AI xarakteri)',
+      startBtn: 'Davom etish: Rezyume yuklash',
+    },
+    pipeline: {
+      heading: '4 qadamda intervyuga to‘liq tayyorgarlik',
+      steps: [
+        { step: '01', title: 'Yo‘nalish va Persona', desc: 'Backend, Frontend, Marketing yoki Moliya hamda AI suhbatdosh xarakterini tanlash.' },
+        { step: '02', title: 'PDF + PII Himoyasi', desc: 'Max 5MB PDF tekshiruvi, matn ajratish va shaxsiy raqamlarni avtomatik maskalash.' },
+        { step: '03', title: '5 ta Chuqur Savol', desc: 'Tanishuv, rezyumedagi loyihalar bo‘yicha 3 ta texnik savol va 1 ta real case-study.' },
+        { step: '04', title: 'Xatolar va Ideal Javob', desc: '10 ballik rubrika, zaif nuqtalar tahlili va har bir savol uchun mukammal javob.' },
+      ],
+    },
+    footer: {
+      teamTitle: 'Algorix Team — towork.uz',
+      teamDesc:
+        'PM & Tech Lead: Azizbek Abdunazarov (Axi) • Speaker & Research: @Baraka_bob, @durigul, r • Creator & Dev: @arozixon, @Madon_0111 • QA & Security: @Ravshanbe_6',
+      mvpNote: 'MVP v1.0 • Vercel Deployment Ready • Local Privacy-First PII Masking',
+    },
+    resume: {
+      back: 'Sozlamalarga qaytish',
+      heading: 'PDF Rezyumeni yuklang va tahlil qiling',
+      subheading: 'Fayl xavfsiz tekshiriladi, shaxsiy ma’lumotlar maskalanadi va loyihalar JSON profilga ajratiladi.',
+      dropTitle: 'PDF rezyumeni shu yerga tashlang yoki tanlang',
+      dropSubtitle: 'Faqat .pdf format qabul qilinadi • Rezyume matni brauzerning o‘zida xavfsiz qayta ishlanadi',
+      dropLimit: 'Maksimal hajm: 5 MB (Security Layer)',
+      sampleBtn: 'Namuna rezyumeni 1 klikda yuklash',
+      manualToggleShow: 'Yoki matnni qo‘lda kiritish / tahrirlash',
+      manualToggleHide: 'Matn oynasini yopish',
+      manualPlaceholder: 'Rezyume matnini shu yerga joylashtiring (tajriba, texnologiyalar, loyihalar)...',
+      manualAnalyzeBtn: 'Matnni tahlil qilish',
+      errorInvalidType: 'Xavfsizlik cheklovi: Faqat .pdf formatdagi fayllar qabul qilinadi.',
+      errorTooLarge: 'Xavfsizlik cheklovi: Fayl hajmi 5 MB dan oshmasligi kerak.',
+      errorEmptyPdf: 'PDF dan matn avtomatik ajratilmadi (skaner qilingan PDF bo‘lishi mumkin). Iltimos, matnni qo‘lda kiriting yoki namuna rezyumeni ishlating.',
+      errorEmptyText: 'Iltimos, rezyume matnini kiriting (kamida 30 ta belgi).',
+      securityTitle: 'PII Masking & Xavfsizlik Qatlami Faol',
+      securityDesc: 'Uchinchi tomonga chiqib ketishini oldini olish uchun shaxsiy kontaktlar avtomatik yashirildi:',
+      phonesMasked: 'Telefon',
+      emailsMasked: 'Email',
+      addressesMasked: 'Manzil',
+      skillsTitle: 'Aniqlangan ko‘nikmalar (Skills)',
+      projectsTitle: 'Aniqlangan loyihalar va tajriba',
+      jsonToggle: 'Tizimli JSON profilni ko‘rish',
+      maskedTextTitle: 'Maskalangan matn ko‘rinishi',
+      startInterviewBtn: 'Jonli AI Intervyuni boshlash',
+      noResumeHint: 'Intervyuni boshlash uchun PDF yuklang, matn kiriting yoki namuna rezyume tugmasini bosing.',
+    },
+    interview: {
+      questionOf: 'Savol',
+      elapsed: 'Vaqt',
+      contextTitle: 'Rezyume Konteksti',
+      targetSkillLabel: 'Tekshirilayotgan ko‘nikma:',
+      detectedProjectsLabel: 'Rezyumedagi loyihalar:',
+      hintToggle: 'Maslahat (Hint)',
+      demoFillBtn: 'Demo javobni to‘ldirish',
+      inputPlaceholder: 'Javobingizni aniq, tizimli va misollar bilan yozing (Ctrl+Enter yuboradi)...',
+      sendBtn: 'Javobni yuborish',
+      wordsLabel: 'so‘z',
+      minWordsHint: 'Kamida 4 ta so‘z bilan javob bering',
+      thinkingText: 'AI javobingizni tahlil qilmoqda...',
+      buildingReportTitle: 'Yakuniy Coaching Hisoboti tayyorlanmoqda',
+      buildingReportDesc: '5 ta javob 10 ballik rubrika, STAR tuzilmasi va texnik chuqurlik bo‘yicha baholanmoqda...',
+      exitBtn: 'Chiqish',
+    },
+    report: {
+      heading: 'Yakuniy Intervyu Tahlili va Active Coaching',
+      subheading: 'Har bir javobingiz tahlil qilindi. Quyida ballar, xatolar va Ideal javob shablonlari keltirilgan.',
+      overallTitle: 'Umumiy natija',
+      outOfTen: '/ 10',
+      durationLabel: 'Intervyu davomiyligi',
+      rubricTitle: '4 ta mezon bo‘yicha baho (Rubric)',
+      rubricLabels: {
+        technicalDepth: 'Texnik / Kasbiy chuqurlik',
+        starStructure: 'STAR va tizimli javob',
+        resumeDefense: 'Rezyumeni himoya qilish',
+        communicationClarity: 'Muloqot aniqligi',
+      },
+      strengthsTitle: 'Kuchli tomonlaringiz',
+      improvementsTitle: 'Rivojlantirish kerak bo‘lgan nuqtalar',
+      coachingTitle: 'Savolma-savol tahlil va Ideal javoblar',
+      yourAnswerLabel: 'Sizning javobingiz',
+      mistakesLabel: 'Kamchiliklar va tavsiya',
+      idealAnswerLabel: 'Qanday javob berish kerak edi? (Ideal javob)',
+      printBtn: 'PDF / Chop etish',
+      downloadJsonBtn: 'JSON hisobotni yuklab olish',
+      tryPersonaBtn: 'Boshqa persona bilan sinash',
+      restartBtn: 'Yangi intervyu boshlash',
+    },
+  },
+  ru: {
+    brandTag: 'AI Interview Coach • MVP v1.0',
+    steps: {
+      1: '1. Направление',
+      2: '2. Резюме',
+      3: '3. Интервью',
+      4: '4. Разбор',
+    },
+    hero: {
+      badge: 'Algorix Team • EdTech / HRTech',
+      titleStart: 'Проходите технические и HR-собеседования ',
+      titleHighlight: 'уверенно по своему резюме',
+      subtitle:
+        'Загрузите PDF-резюме — AI разберёт ваши проекты и технологии, проведёт глубокое интервью из 5 вопросов, разберёт ошибки и покажет Идеальный ответ.',
+      ctaPrimary: 'Начать интервью',
+      ctaSecondary: 'Как это работает?',
+      previewLabel: 'Пример Deep-Dive вопроса',
+      previewResumeTag: 'PDF Резюме → JSON Профиль: PostgreSQL, FastAPI, Redis',
+      previewQuestion:
+        '«В резюме указан PostgreSQL. Как вы будете оптимизировать медленный запрос в таблице на 1 миллион строк?»',
+      previewCoachingBadge: 'Active Coaching (STAR + Техника)',
+      previewCoachingText:
+        'EXPLAIN ANALYZE → B-Tree/Composite индекс → устранение N+1 → кеширование в Redis.',
+    },
+    differentiators: {
+      heading: 'Почему towork.uz, а не обычный ChatGPT?',
+      subheading: 'Вместо общих вопросов — глубокий разбор вашего резюме и система обучения ответам.',
+      items: [
+        {
+          title: 'Deep-Dive по резюме',
+          desc: 'Резюме превращается в структурированный JSON-профиль, и AI задаёт вопросы строго по вашим реальным проектам и стеку.',
+        },
+        {
+          title: 'Active Coaching',
+          desc: 'После каждого ответа вы получаете не просто оценку, а готовый шаблон идеального ответа по методу STAR и инженерной логике.',
+        },
+        {
+          title: 'Безопасность и 3 языка',
+          desc: 'Телефон, email и адрес автоматически маскируются (PII Filter). Поддержка узбекского, русского и английского языков.',
+        },
+      ],
+    },
+    setup: {
+      heading: 'Настройте параметры интервью',
+      subheading: 'Выберите направление, уровень сложности и характер интервьюера.',
+      directionLabel: '1. Направление',
+      difficultyLabel: '2. Уровень сложности',
+      personaLabel: '3. Персона интервьюера',
+      startBtn: 'Далее: Загрузить резюме',
+    },
+    pipeline: {
+      heading: '4 шага до уверенного оффера',
+      steps: [
+        { step: '01', title: 'Выбор роли и персоны', desc: 'Backend, Frontend, Маркетинг или Финансы и стиль интервьюера.' },
+        { step: '02', title: 'PDF + PII защита', desc: 'Валидация PDF (до 5MB) и автоматическое маскирование контактов.' },
+        { step: '03', title: '5 глубоких вопросов', desc: 'Знакомство, 3 вопроса по проектам из резюме и 1 кейс-задача.' },
+        { step: '04', title: 'Ошибки и Идеальный ответ', desc: 'Оценка по 10-балльной шкале и готовый эталонный ответ.' },
+      ],
+    },
+    footer: {
+      teamTitle: 'Algorix Team — towork.uz',
+      teamDesc:
+        'PM & Tech Lead: Azizbek Abdunazarov (Axi) • Speaker & Research: @Baraka_bob, @durigul, r • Creator & Dev: @arozixon, @Madon_0111 • QA & Security: @Ravshanbe_6',
+      mvpNote: 'MVP v1.0 • Vercel Deployment Ready • Local Privacy-First PII Masking',
+    },
+    resume: {
+      back: 'Назад к настройкам',
+      heading: 'Загрузите PDF-резюме для анализа',
+      subheading: 'Файл проверяется по лимитам безопасности, личные данные скрываются, проекты извлекаются в JSON.',
+      dropTitle: 'Перетащите PDF-резюме сюда или выберите файл',
+      dropSubtitle: 'Принимается только формат .pdf • Обработка проходит безопасно в браузере',
+      dropLimit: 'Макс. размер: 5 MB (Security Layer)',
+      sampleBtn: 'Загрузить демо-резюме в 1 клик',
+      manualToggleShow: 'Или ввести / изменить текст вручную',
+      manualToggleHide: 'Скрыть текстовое поле',
+      manualPlaceholder: 'Вставьте текст вашего резюме (навыки, проекты, опыт)...',
+      manualAnalyzeBtn: 'Анализировать текст',
+      errorInvalidType: 'Ограничение безопасности: принимаются только файлы формата .pdf.',
+      errorTooLarge: 'Ограничение безопасности: размер файла не должен превышать 5 MB.',
+      errorEmptyPdf: 'Текст из PDF не извлёкся (возможно, это скан). Вставьте текст вручную или выберите демо-резюме.',
+      errorEmptyText: 'Пожалуйста, введите текст резюме (минимум 30 символов).',
+      securityTitle: 'PII Masking & Слой безопасности активен',
+      securityDesc: 'Личные данные автоматически скрыты перед передачей в AI-модуль:',
+      phonesMasked: 'Телефон',
+      emailsMasked: 'Email',
+      addressesMasked: 'Адрес',
+      skillsTitle: 'Обнаруженные навыки (Skills)',
+      projectsTitle: 'Обнаруженные проекты и опыт',
+      jsonToggle: 'Показать JSON-профиль',
+      maskedTextTitle: 'Маскированный текст резюме',
+      startInterviewBtn: 'Начать живое AI-интервью',
+      noResumeHint: 'Загрузите PDF, вставьте текст или нажмите кнопку демо-резюме.',
+    },
+    interview: {
+      questionOf: 'Вопрос',
+      elapsed: 'Время',
+      contextTitle: 'Контекст резюме',
+      targetSkillLabel: 'Проверяемый навык:',
+      detectedProjectsLabel: 'Проекты из резюме:',
+      hintToggle: 'Подсказка (Hint)',
+      demoFillBtn: 'Подставить демо-ответ',
+      inputPlaceholder: 'Напишите развёрнутый ответ с примерами (Ctrl+Enter для отправки)...',
+      sendBtn: 'Отправить ответ',
+      wordsLabel: 'слов',
+      minWordsHint: 'Напишите минимум 4 слова',
+      thinkingText: 'AI анализирует ваш ответ...',
+      buildingReportTitle: 'Формируем финальный Coaching-отчёт',
+      buildingReportDesc: 'Оцениваем все 5 ответов по 10-балльной шкале, структуре STAR и глубине...',
+      exitBtn: 'Выйти',
+    },
+    report: {
+      heading: 'Итоги интервью и Active Coaching',
+      subheading: 'Все ответы разобраны. Ниже приведены баллы, ошибки и Идеальные ответы.',
+      overallTitle: 'Общий балл',
+      outOfTen: '/ 10',
+      durationLabel: 'Длительность',
+      rubricTitle: 'Оценка по 4 критериям (Rubric)',
+      rubricLabels: {
+        technicalDepth: 'Профессиональная глубина',
+        starStructure: 'Структура STAR',
+        resumeDefense: 'Защита резюме',
+        communicationClarity: 'Чёткость изложения',
+      },
+      strengthsTitle: 'Ваши сильные стороны',
+      improvementsTitle: 'Что нужно улучшить',
+      coachingTitle: 'Разбор каждого вопроса и Идеальный ответ',
+      yourAnswerLabel: 'Ваш ответ',
+      mistakesLabel: 'Недочёты и рекомендация',
+      idealAnswerLabel: 'Как нужно было ответить? (Идеальный ответ)',
+      printBtn: 'PDF / Печать',
+      downloadJsonBtn: 'Скачать JSON-отчёт',
+      tryPersonaBtn: 'Сменить персону',
+      restartBtn: 'Новое интервью',
+    },
+  },
+  en: {
+    brandTag: 'AI Interview Coach • MVP v1.0',
+    steps: {
+      1: '1. Track',
+      2: '2. Resume',
+      3: '3. Interview',
+      4: '4. Report',
+    },
+    hero: {
+      badge: 'Algorix Team • EdTech / HRTech',
+      titleStart: 'Pass technical and HR interviews ',
+      titleHighlight: 'with confidence from your resume',
+      subtitle:
+        'Upload your PDF resume — AI parses your real projects and skills, runs a 5-question deep-dive interview, flags weak spots, and teaches the Ideal Answer.',
+      ctaPrimary: 'Start Interview',
+      ctaSecondary: 'How it works?',
+      previewLabel: 'Live Deep-Dive Question Sample',
+      previewResumeTag: 'PDF Resume → JSON Profile: PostgreSQL, FastAPI, Redis',
+      previewQuestion:
+        '“Your resume lists PostgreSQL. If a table with 1 million rows slows down in production, how would you diagnose and optimize it?”',
+      previewCoachingBadge: 'Active Coaching (STAR + Engineering)',
+      previewCoachingText:
+        'EXPLAIN ANALYZE → B-Tree/Composite index → eliminate N+1 queries → Redis caching.',
+    },
+    differentiators: {
+      heading: 'Why towork.uz instead of generic ChatGPT?',
+      subheading: 'Structured resume defense, local market rubrics, and active coaching instead of random Q&A.',
+      items: [
+        {
+          title: 'Resume Deep-Dive',
+          desc: 'Your resume is structured into a JSON profile so AI probes your actual listed projects, tech stack, and metrics.',
+        },
+        {
+          title: 'Active Coaching Mode',
+          desc: 'Get concrete answer blueprints (STAR method & senior reasoning) for every question rather than vague praise.',
+        },
+        {
+          title: 'Privacy & Multilingual',
+          desc: 'Automatic PII masking for phone numbers, emails, and addresses. Built for UZ, RU, and EN interview prep.',
+        },
+      ],
+    },
+    setup: {
+      heading: 'Configure your interview session',
+      subheading: 'Select your target track, seniority level, and AI interviewer persona.',
+      directionLabel: '1. Choose track',
+      difficultyLabel: '2. Difficulty level',
+      personaLabel: '3. Interviewer persona',
+      startBtn: 'Continue: Upload Resume',
+    },
+    pipeline: {
+      heading: '4 steps to interview readiness',
+      steps: [
+        { step: '01', title: 'Track & Persona', desc: 'Pick Backend, Frontend, Marketing, or Finance plus AI personality.' },
+        { step: '02', title: 'PDF + PII Masking', desc: 'Strict 5MB PDF validation and automatic personal contact redaction.' },
+        { step: '03', title: '5 Deep Questions', desc: 'Intro, 3 project/skill deep-dives, and 1 real-world case study.' },
+        { step: '04', title: 'Gaps & Ideal Answer', desc: '10-point rubric breakdown and tailored Ideal Answer coaching.' },
+      ],
+    },
+    footer: {
+      teamTitle: 'Algorix Team — towork.uz',
+      teamDesc:
+        'PM & Tech Lead: Azizbek Abdunazarov (Axi) • Speaker & Research: @Baraka_bob, @durigul, r • Creator & Dev: @arozixon, @Madon_0111 • QA & Security: @Ravshanbe_6',
+      mvpNote: 'MVP v1.0 • Vercel Deployment Ready • Local Privacy-First PII Masking',
+    },
+    resume: {
+      back: 'Back to setup',
+      heading: 'Upload & analyze your PDF resume',
+      subheading: 'Security checks run first, personal contacts are masked, and skills/projects are extracted to JSON.',
+      dropTitle: 'Drop your PDF resume here or browse',
+      dropSubtitle: 'Only .pdf files are accepted • Processed safely in your browser',
+      dropLimit: 'Max size: 5 MB (Security Layer)',
+      sampleBtn: 'Load 1-click sample resume',
+      manualToggleShow: 'Or paste / edit resume text manually',
+      manualToggleHide: 'Hide manual text editor',
+      manualPlaceholder: 'Paste your resume text here (experience, skills, projects)...',
+      manualAnalyzeBtn: 'Analyze text',
+      errorInvalidType: 'Security policy: Only .pdf files are accepted.',
+      errorTooLarge: 'Security policy: File size must not exceed 5 MB.',
+      errorEmptyPdf: 'Could not extract plain text from this PDF (it may be scanned). Please paste text manually or use a sample resume.',
+      errorEmptyText: 'Please enter at least 30 characters of resume text.',
+      securityTitle: 'PII Masking & Security Layer Active',
+      securityDesc: 'Sensitive personal fields were automatically masked:',
+      phonesMasked: 'Phone',
+      emailsMasked: 'Email',
+      addressesMasked: 'Address',
+      skillsTitle: 'Detected Skills',
+      projectsTitle: 'Detected Projects & Experience',
+      jsonToggle: 'View structured JSON profile',
+      maskedTextTitle: 'Masked resume preview',
+      startInterviewBtn: 'Start Live AI Interview',
+      noResumeHint: 'Upload a PDF, paste text, or click the sample resume button to continue.',
+    },
+    interview: {
+      questionOf: 'Question',
+      elapsed: 'Time',
+      contextTitle: 'Resume Context',
+      targetSkillLabel: 'Target skill:',
+      detectedProjectsLabel: 'Resume projects:',
+      hintToggle: 'Coaching Hint',
+      demoFillBtn: 'Fill demo answer',
+      inputPlaceholder: 'Write a structured, concrete answer (Ctrl+Enter to submit)...',
+      sendBtn: 'Submit answer',
+      wordsLabel: 'words',
+      minWordsHint: 'Write at least 4 words',
+      thinkingText: 'AI is evaluating your answer...',
+      buildingReportTitle: 'Generating Final Coaching Report',
+      buildingReportDesc: 'Scoring all 5 answers across technical depth, STAR structure, and resume defense...',
+      exitBtn: 'Exit',
+    },
+    report: {
+      heading: 'Final Interview Report & Active Coaching',
+      subheading: 'Every response has been scored. Review your mistakes and Ideal Answer blueprints below.',
+      overallTitle: 'Overall Score',
+      outOfTen: '/ 10',
+      durationLabel: 'Duration',
+      rubricTitle: '4-Dimension Rubric',
+      rubricLabels: {
+        technicalDepth: 'Domain / Technical Depth',
+        starStructure: 'STAR Structure',
+        resumeDefense: 'Resume Defense',
+        communicationClarity: 'Clarity & Conciseness',
+      },
+      strengthsTitle: 'Key Strengths',
+      improvementsTitle: 'Areas to Improve',
+      coachingTitle: 'Question-by-Question Coaching & Ideal Answers',
+      yourAnswerLabel: 'Your Answer',
+      mistakesLabel: 'Gaps & Recommendation',
+      idealAnswerLabel: 'How should you answer? (Ideal Answer)',
+      printBtn: 'Print / Save PDF',
+      downloadJsonBtn: 'Download JSON Report',
+      tryPersonaBtn: 'Try Another Persona',
+      restartBtn: 'Start New Interview',
+    },
+  },
+};

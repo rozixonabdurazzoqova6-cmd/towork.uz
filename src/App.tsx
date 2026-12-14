@@ -1,0 +1,145 @@
+import { useState } from 'react';
+import { I18N } from './data/i18n';
+import type {
+  AnswerEvaluation,
+  AppStep,
+  DifficultyLevel,
+  DirectionId,
+  FinalReport,
+  InterviewQuestion,
+  Language,
+  ParsedResume,
+  PersonaId,
+} from './types/interview';
+import {
+  buildFinalReport,
+  generateInterviewQuestions,
+} from './utils/interviewEngine';
+import { Navbar } from './components/Navbar';
+import { LandingSetupScreen } from './components/LandingSetupScreen';
+import { ResumeUploadScreen } from './components/ResumeUploadScreen';
+import { InterviewRoomScreen } from './components/InterviewRoomScreen';
+import { CoachingReportScreen } from './components/CoachingReportScreen';
+
+export function App() {
+  const [lang, setLang] = useState<Language>('uz');
+  const [step, setStep] = useState<AppStep>(1);
+  const [direction, setDirection] = useState<DirectionId>('backend');
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>('junior');
+  const [persona, setPersona] = useState<PersonaId>('techlead');
+  const [parsedResume, setParsedResume] = useState<ParsedResume | null>(null);
+  const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
+  const [finalReport, setFinalReport] = useState<FinalReport | null>(null);
+
+  const t = I18N[lang];
+
+  const handleStartInterview = () => {
+    if (!parsedResume) return;
+    const generated = generateInterviewQuestions(
+      parsedResume,
+      direction,
+      difficulty,
+      persona,
+      lang
+    );
+    setQuestions(generated);
+    setFinalReport(null);
+    setStep(3);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleInterviewComplete = (
+    evaluations: AnswerEvaluation[],
+    durationSeconds: number
+  ) => {
+    const report = buildFinalReport(questions, evaluations, durationSeconds);
+    setFinalReport(report);
+    setStep(4);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRestart = () => {
+    setParsedResume(null);
+    setQuestions([]);
+    setFinalReport(null);
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleTryAnotherPersona = () => {
+    setQuestions([]);
+    setFinalReport(null);
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Navbar
+        currentStep={step}
+        lang={lang}
+        onChangeLang={setLang}
+        onNavigateStep={(target) => setStep(target)}
+        canAccessResume={step >= 2}
+        t={t}
+      />
+
+      {step === 1 && (
+        <LandingSetupScreen
+          lang={lang}
+          t={t}
+          direction={direction}
+          difficulty={difficulty}
+          persona={persona}
+          onSelectDirection={(d) => {
+            setDirection(d);
+            setParsedResume(null);
+          }}
+          onSelectDifficulty={setDifficulty}
+          onSelectPersona={setPersona}
+          onContinue={() => {
+            setStep(2);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      )}
+
+      {step === 2 && (
+        <ResumeUploadScreen
+          lang={lang}
+          t={t}
+          direction={direction}
+          parsedResume={parsedResume}
+          onResumeParsed={setParsedResume}
+          onBack={() => setStep(1)}
+          onStartInterview={handleStartInterview}
+        />
+      )}
+
+      {step === 3 && parsedResume && (
+        <InterviewRoomScreen
+          lang={lang}
+          t={t}
+          persona={persona}
+          resume={parsedResume}
+          questions={questions}
+          onComplete={handleInterviewComplete}
+          onExit={() => setStep(2)}
+        />
+      )}
+
+      {step === 4 && finalReport && parsedResume && (
+        <CoachingReportScreen
+          lang={lang}
+          t={t}
+          report={finalReport}
+          resume={parsedResume}
+          onChangePersona={handleTryAnotherPersona}
+          onRestart={handleRestart}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;
