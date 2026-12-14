@@ -119,6 +119,53 @@ export interface Translations {
     tryPersonaBtn: string;
     restartBtn: string;
   };
+  auth: {
+    navLogin: string;
+    navLogout: string;
+    backHome: string;
+    poweredBy: string;
+    heroTitleStart: string;
+    heroTitleHighlight: string;
+    heroSubtitle: string;
+    features: {
+      title: string;
+      subtitle: string;
+    }[];
+    petStatus: {
+      idle: string;
+      shy: string;
+      peek: string;
+      happy: string;
+    };
+    loginTab: string;
+    registerTab: string;
+    loginHeading: string;
+    loginSubheading: string;
+    registerHeading: string;
+    registerSubheading: string;
+    fullNameLabel: string;
+    fullNamePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    forgotPassword: string;
+    forgotHint: string;
+    submitLogin: string;
+    submitRegister: string;
+    successMessage: string;
+    noAccountPrompt: string;
+    noAccountAction: string;
+    hasAccountPrompt: string;
+    hasAccountAction: string;
+    errors: {
+      nameRequired: string;
+      invalidEmail: string;
+      passwordTooShort: string;
+      emailExists: string;
+      invalidCredentials: string;
+    };
+  };
 }
 
 export const I18N: Record<Language, Translations> = {
@@ -256,6 +303,56 @@ export const I18N: Record<Language, Translations> = {
       tryPersonaBtn: 'Boshqa persona bilan sinash',
       restartBtn: 'Yangi intervyu boshlash',
     },
+    auth: {
+      navLogin: 'Kirish',
+      navLogout: 'Chiqish',
+      backHome: 'Bosh sahifa',
+      poweredBy: 'Algorix Team loyihasi',
+      heroTitleStart: 'Karyerangiz uchun yagona ',
+      heroTitleHighlight: 'AI intervyu murabbiyi.',
+      heroSubtitle:
+        'Shaxsiy kabinetingizga kiring — rezyumelaringiz, suhbat tahlillari va coaching natijalari bir joyda.',
+      features: [
+        { title: 'Jonli AI', subtitle: 'Real intervyu.' },
+        { title: 'PDF Rezyume', subtitle: 'Chuqur tahlil.' },
+        { title: 'Active Coach', subtitle: 'Ideal javob.' },
+        { title: 'PII Himoya', subtitle: 'Xavfsiz tizim.' },
+      ],
+      petStatus: {
+        idle: 'Mushuk, it va xomyak sizni kuzatmoqda',
+        shy: 'Maxfiylik uchun ko‘zlar yumildi',
+        peek: 'Parol ochildi — o‘ng ko‘z bilan mo‘ralayapti!',
+        happy: 'Xush kelibsiz! Muvaffaqiyatli kirildi',
+      },
+      loginTab: 'Kirish',
+      registerTab: 'Ro‘yxatdan o‘tish',
+      loginHeading: 'Xush kelibsiz',
+      loginSubheading: 'towork.uz platformasida davom etish uchun kiring.',
+      registerHeading: 'Hisob yaratish',
+      registerSubheading: 'AI intervyu mashg‘ulotlarini boshlash uchun ro‘yxatdan o‘ting.',
+      fullNameLabel: 'To‘liq ism',
+      fullNamePlaceholder: 'Azizbek Abdunazarov',
+      emailLabel: 'Email manzil',
+      emailPlaceholder: 'siz@example.com',
+      passwordLabel: 'Parol',
+      passwordPlaceholder: 'Parolingizni kiriting',
+      forgotPassword: 'Parolni unutdingizmi?',
+      forgotHint: 'Demo kirish: demo@towork.uz / demo1234',
+      submitLogin: 'Kirish',
+      submitRegister: 'Ro‘yxatdan o‘tish',
+      successMessage: 'Muvaffaqiyatli! Platformaga yo‘naltirilmoqda...',
+      noAccountPrompt: 'Hisobingiz yo‘qmi?',
+      noAccountAction: 'Ro‘yxatdan o‘tish',
+      hasAccountPrompt: 'Allaqachon hisobingiz bormi?',
+      hasAccountAction: 'Kirish',
+      errors: {
+        nameRequired: 'Ism kamida 2 ta belgidan iborat bo‘lishi kerak.',
+        invalidEmail: 'Iltimos, to‘g‘ri email manzil kiriting.',
+        passwordTooShort: 'Parol kamida 6 ta belgidan iborat bo‘lishi kerak.',
+        emailExists: 'Bu email bilan foydalanuvchi allaqachon ro‘yxatdan o‘tgan.',
+        invalidCredentials: 'Email yoki parol noto‘g‘ri. (Demo: demo@towork.uz / demo1234)',
+      },
+    },
   },
   ru: {
     brandTag: 'AI Interview Coach • MVP v1.0',
@@ -391,6 +488,56 @@ export const I18N: Record<Language, Translations> = {
       tryPersonaBtn: 'Сменить персону',
       restartBtn: 'Новое интервью',
     },
+    auth: {
+      navLogin: 'Войти',
+      navLogout: 'Выйти',
+      backHome: 'На главную',
+      poweredBy: 'Проект Algorix Team',
+      heroTitleStart: 'Единая система для ',
+      heroTitleHighlight: 'успешных интервью.',
+      heroSubtitle:
+        'Войдите в свой кабинет, чтобы сохранять резюме, историю собеседований и рекомендации ИИ.',
+      features: [
+        { title: 'ИИ Интервью', subtitle: 'Живой диалог.' },
+        { title: 'PDF Резюме', subtitle: 'Глубокий разбор.' },
+        { title: 'Active Coach', subtitle: 'Идеальный ответ.' },
+        { title: 'Защита PII', subtitle: 'Полная приватность.' },
+      ],
+      petStatus: {
+        idle: 'Кот, пёс и хомяк следят за курсором',
+        shy: 'Замерли и закрыли глаза ради приватности',
+        peek: 'Пароль открыт — подглядывают одним глазом!',
+        happy: 'Добро пожаловать! Вход выполнен',
+      },
+      loginTab: 'Вход',
+      registerTab: 'Регистрация',
+      loginHeading: 'С возвращением',
+      loginSubheading: 'Войдите, чтобы продолжить в towork.uz.',
+      registerHeading: 'Создать аккаунт',
+      registerSubheading: 'Зарегистрируйтесь для персональных AI-тренировок.',
+      fullNameLabel: 'Полное имя',
+      fullNamePlaceholder: 'Азизбек Абдуназаров',
+      emailLabel: 'Электронная почта',
+      emailPlaceholder: 'you@example.com',
+      passwordLabel: 'Пароль',
+      passwordPlaceholder: 'Введите пароль',
+      forgotPassword: 'Забыли пароль?',
+      forgotHint: 'Демо-вход: demo@towork.uz / demo1234',
+      submitLogin: 'Войти',
+      submitRegister: 'Создать аккаунт',
+      successMessage: 'Успешно! Возвращаемся на платформу...',
+      noAccountPrompt: 'Впервые в towork.uz?',
+      noAccountAction: 'Регистрация',
+      hasAccountPrompt: 'Уже есть аккаунт?',
+      hasAccountAction: 'Войти',
+      errors: {
+        nameRequired: 'Имя должно содержать не менее 2 символов.',
+        invalidEmail: 'Пожалуйста, введите корректный email.',
+        passwordTooShort: 'Пароль должен содержать минимум 6 символов.',
+        emailExists: 'Пользователь с таким email уже существует.',
+        invalidCredentials: 'Неверный email или пароль. (Демо: demo@towork.uz / demo1234)',
+      },
+    },
   },
   en: {
     brandTag: 'AI Interview Coach • MVP v1.0',
@@ -525,6 +672,56 @@ export const I18N: Record<Language, Translations> = {
       downloadJsonBtn: 'Download JSON Report',
       tryPersonaBtn: 'Try Another Persona',
       restartBtn: 'Start New Interview',
+    },
+    auth: {
+      navLogin: 'Sign in',
+      navLogout: 'Sign out',
+      backHome: 'Back to home',
+      poweredBy: 'Powered by Algorix Team',
+      heroTitleStart: 'One connected system for ',
+      heroTitleHighlight: 'every interview step.',
+      heroSubtitle:
+        'Sign in to access your AI interview workspace, resume insights, and coaching blueprints.',
+      features: [
+        { title: 'Live AI', subtitle: 'Real interviews.' },
+        { title: 'PDF Resume', subtitle: 'Deep parsing.' },
+        { title: 'Active Coach', subtitle: 'Ideal answers.' },
+        { title: 'PII Shield', subtitle: 'Privacy first.' },
+      ],
+      petStatus: {
+        idle: 'Cat, dog & hamster are watching your cursor',
+        shy: 'Frozen & eyes shut for your privacy',
+        peek: 'Password visible — peeking with one eye!',
+        happy: 'Welcome aboard! Signed in',
+      },
+      loginTab: 'Sign in',
+      registerTab: 'Sign up',
+      loginHeading: 'Welcome back',
+      loginSubheading: 'Sign in to continue to towork.uz.',
+      registerHeading: 'Create account',
+      registerSubheading: 'Start practicing resume-based AI interviews.',
+      fullNameLabel: 'Full name',
+      fullNamePlaceholder: 'Azizbek Abdunazarov',
+      emailLabel: 'Email address',
+      emailPlaceholder: 'you@example.com',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter your password',
+      forgotPassword: 'Forgot password?',
+      forgotHint: 'Demo account: demo@towork.uz / demo1234',
+      submitLogin: 'Sign in',
+      submitRegister: 'Create account',
+      successMessage: 'Success! Redirecting to workspace...',
+      noAccountPrompt: 'New to towork.uz?',
+      noAccountAction: 'Create an account',
+      hasAccountPrompt: 'Already have an account?',
+      hasAccountAction: 'Sign in',
+      errors: {
+        nameRequired: 'Full name must be at least 2 characters.',
+        invalidEmail: 'Please enter a valid email address.',
+        passwordTooShort: 'Password must be at least 6 characters.',
+        emailExists: 'An account with this email already exists.',
+        invalidCredentials: 'Invalid email or password. (Demo: demo@towork.uz / demo1234)',
+      },
     },
   },
 };
