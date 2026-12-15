@@ -1,4 +1,5 @@
-import { Sparkles } from 'lucide-react';
+import { LogIn, LogOut, Sparkles } from 'lucide-react';
+import type { AuthUser } from '../types/auth';
 import type { AppStep, Language } from '../types/interview';
 import type { Translations } from '../data/i18n';
 
@@ -8,6 +9,9 @@ interface NavbarProps {
   onChangeLang: (lang: Language) => void;
   onNavigateStep: (step: AppStep) => void;
   canAccessResume: boolean;
+  user: AuthUser | null;
+  onOpenLogin: () => void;
+  onLogout: () => void;
   t: Translations;
 }
 
@@ -19,6 +23,9 @@ export function Navbar({
   onChangeLang,
   onNavigateStep,
   canAccessResume,
+  user,
+  onOpenLogin,
+  onLogout,
   t,
 }: NavbarProps) {
   const steps: { id: AppStep; label: string; clickable: boolean }[] = [
@@ -78,22 +85,56 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Language Switcher */}
-        <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-          {LANGS.map((code) => (
+        {/* Right Actions: Language Switcher & Auth */}
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            {LANGS.map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => onChangeLang(code)}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold uppercase transition-all ${
+                  lang === code
+                    ? 'bg-white text-blue-600 shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+
+          {user ? (
+            <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 pl-1.5 pr-1 py-1">
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white"
+                title={user.email}
+              >
+                {user.fullName.trim().charAt(0).toUpperCase() || 'U'}
+              </span>
+              <span className="hidden max-w-[110px] truncate text-xs font-semibold text-slate-700 sm:inline">
+                {user.fullName}
+              </span>
+              <button
+                type="button"
+                onClick={onLogout}
+                title={t.auth.navLogout}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-white hover:text-rose-600"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">{t.auth.navLogout}</span>
+              </button>
+            </div>
+          ) : (
             <button
-              key={code}
               type="button"
-              onClick={() => onChangeLang(code)}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold uppercase transition-all ${
-                lang === code
-                  ? 'bg-white text-blue-600 shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
+              onClick={onOpenLogin}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs shadow-blue-600/20 transition hover:bg-blue-700"
             >
-              {code}
+              <LogIn className="h-3.5 w-3.5" />
+              <span>{t.auth.navLogin}</span>
             </button>
-          ))}
+          )}
         </div>
       </div>
     </header>

@@ -11,11 +11,14 @@ import type {
   ParsedResume,
   PersonaId,
 } from './types/interview';
+import type { AuthUser } from './types/auth';
+import { getCurrentUser, logout } from './utils/authService';
 import {
   buildFinalReport,
   generateInterviewQuestions,
 } from './utils/interviewEngine';
 import { Navbar } from './components/Navbar';
+import { LoginScreen } from './components/LoginScreen';
 import { LandingSetupScreen } from './components/LandingSetupScreen';
 import { ResumeUploadScreen } from './components/ResumeUploadScreen';
 import { InterviewRoomScreen } from './components/InterviewRoomScreen';
@@ -30,6 +33,8 @@ export function App() {
   const [parsedResume, setParsedResume] = useState<ParsedResume | null>(null);
   const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
   const [finalReport, setFinalReport] = useState<FinalReport | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
+  const [showLogin, setShowLogin] = useState(false);
 
   const t = I18N[lang];
 
@@ -73,6 +78,22 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  if (showLogin) {
+    return (
+      <LoginScreen
+        lang={lang}
+        onChangeLang={setLang}
+        t={t}
+        onAuthSuccess={(loggedInUser) => {
+          setUser(loggedInUser);
+          setShowLogin(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onBack={() => setShowLogin(false)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar
@@ -81,6 +102,15 @@ export function App() {
         onChangeLang={setLang}
         onNavigateStep={(target) => setStep(target)}
         canAccessResume={step >= 2}
+        user={user}
+        onOpenLogin={() => {
+          setShowLogin(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onLogout={() => {
+          logout();
+          setUser(null);
+        }}
         t={t}
       />
 
