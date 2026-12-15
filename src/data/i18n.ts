@@ -149,6 +149,7 @@ export interface Translations {
     emailPlaceholder: string;
     passwordLabel: string;
     passwordPlaceholder: string;
+    rememberMe: string;
     forgotPassword: string;
     forgotHint: string;
     submitLogin: string;
@@ -336,6 +337,7 @@ export const I18N: Record<Language, Translations> = {
       emailPlaceholder: 'siz@example.com',
       passwordLabel: 'Parol',
       passwordPlaceholder: 'Parolingizni kiriting',
+      rememberMe: 'Eslab qolish',
       forgotPassword: 'Parolni unutdingizmi?',
       forgotHint: 'Demo kirish: demo@towork.uz / demo1234',
       submitLogin: 'Kirish',
@@ -521,6 +523,7 @@ export const I18N: Record<Language, Translations> = {
       emailPlaceholder: 'you@example.com',
       passwordLabel: 'Пароль',
       passwordPlaceholder: 'Введите пароль',
+      rememberMe: 'Запомнить меня',
       forgotPassword: 'Забыли пароль?',
       forgotHint: 'Демо-вход: demo@towork.uz / demo1234',
       submitLogin: 'Войти',
@@ -706,6 +709,7 @@ export const I18N: Record<Language, Translations> = {
       emailPlaceholder: 'you@example.com',
       passwordLabel: 'Password',
       passwordPlaceholder: 'Enter your password',
+      rememberMe: 'Remember me',
       forgotPassword: 'Forgot password?',
       forgotHint: 'Demo account: demo@towork.uz / demo1234',
       submitLogin: 'Sign in',
