@@ -160,18 +160,36 @@ export function parseResumeToProfile(
 
   const skills = detectedSkills.length >= 2 ? detectedSkills.slice(0, 10) : fallbackMap[direction];
 
-  // Detect project lines (numbered bullets or lines mentioning project keywords)
-  const projectLines = lines.filter(
-    (line) =>
-      /^\d+[.)]\s+/.test(line) ||
-      /^[-•]\s+/.test(line) ||
-      /loyiha|project|api|dashboard|platform|bot|funnel|model|tizim/i.test(line)
-  );
+  // Detect project lines: prioritize explicit numbered/bulleted project entries and ignore comma-dense skills rows
+  const isMetadataOrSkillsLine = (line: string) => {
+    const commaCount = (line.match(/,/g) ?? []).length;
+    return (
+      commaCount >= 4 ||
+      /^(Telefon|Phone|Email|Manzil|Адрес|Address|Skills|Ko‘nikmalar|Ko'nikmalar|Texnologiyalar|Qisqacha|Loyihalar|Projects|Проекты|Навыки)/i.test(
+        line
+      )
+    );
+  };
 
-  const projects = projectLines
-    .filter((line) => line.length > 20 && !/^(Telefon|Email|Manzil|Skills|Ko‘nikmalar|Texnologiyalar)/i.test(line))
-    .slice(0, 4)
-    .map((line) => line.replace(/^\d+[.)]\s+|^[-•]\s+/, '').trim());
+  const explicitBullets = lines
+    .filter((line) => /^\d+[.)]\s+/.test(line) || /^[-•]\s+/.test(line))
+    .map((line) => line.replace(/^\d+[.)]\s+|^[-•]\s+/, '').trim())
+    .filter((line) => line.length > 20 && !isMetadataOrSkillsLine(line));
+
+  const fallbackProjectLines =
+    explicitBullets.length >= 2
+      ? []
+      : lines
+          .filter(
+            (line) =>
+              line.length > 24 &&
+              !isMetadataOrSkillsLine(line) &&
+              /loyiha|project|api|dashboard|platform|bot|funnel|model|tizim/i.test(line) &&
+              !explicitBullets.includes(line)
+          )
+          .slice(0, 4 - explicitBullets.length);
+
+  const projects = [...explicitBullets, ...fallbackProjectLines].slice(0, 4);
 
   const safeProjects =
     projects.length > 0

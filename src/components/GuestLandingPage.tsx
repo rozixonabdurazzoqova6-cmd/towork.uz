@@ -3,7 +3,9 @@ import {
   ArrowRight,
   ChevronDown,
   LogOut,
+  Menu,
   Paperclip,
+  X,
 } from 'lucide-react';
 import type { AuthUser } from '../types/auth';
 import type { DirectionId, Language } from '../types/interview';
@@ -186,6 +188,7 @@ export function GuestLandingPage({
   onLogout,
 }: GuestLandingPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const g = t.guestLanding;
 
   return (
@@ -304,13 +307,59 @@ export function GuestLandingPage({
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="rounded-full bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#67e8f9] px-5 py-2 text-xs font-bold text-slate-950 shadow-[0_8px_24px_rgba(56,189,248,0.32)] transition hover:brightness-110"
+                className="rounded-full bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#67e8f9] px-4 py-2 text-xs font-bold text-slate-950 shadow-[0_8px_24px_rgba(56,189,248,0.32)] transition hover:brightness-110 sm:px-5"
               >
                 {g.nav.login}
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-200/15 bg-[#091536]/65 text-sky-100/85 backdrop-blur-md transition hover:border-sky-300/40 hover:text-white md:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </header>
+
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile"
+            className="relative z-20 mx-5 mb-2 flex flex-col gap-1 rounded-2xl border border-sky-200/15 bg-[#081330]/90 p-3 backdrop-blur-2xl md:hidden"
+          >
+            <a
+              href="#about"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-3 py-2 text-xs font-semibold text-sky-100/85 hover:bg-white/[0.06] hover:text-white"
+            >
+              {g.nav.about}
+            </a>
+            <a
+              href="#tracks"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-3 py-2 text-xs font-semibold text-sky-100/85 hover:bg-white/[0.06] hover:text-white"
+            >
+              {g.nav.tracks}
+            </a>
+            <a
+              href="#process"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-3 py-2 text-xs font-semibold text-sky-100/85 hover:bg-white/[0.06] hover:text-white"
+            >
+              {g.nav.process}
+            </a>
+            <a
+              href="#faq"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl px-3 py-2 text-xs font-semibold text-sky-100/85 hover:bg-white/[0.06] hover:text-white"
+            >
+              {g.nav.faq}
+            </a>
+          </nav>
+        )}
 
         {/* Centered Display Hero */}
         <section

@@ -12,11 +12,21 @@ import type {
 
 interface DeepDiveTemplate {
   keywords: string[];
+  answerKeywords?: string[];
   targetSkill: string;
   question: Record<Language, string>;
   hint: Record<Language, string>;
   sampleAnswer: Record<Language, string>;
   idealAnswer: Record<Language, string>;
+}
+
+function truncateWords(text: string, maxLen: number): string {
+  const cleaned = text.split(/\s+—\s+/)[0].trim();
+  const base = cleaned.length >= 12 ? cleaned : text.trim();
+  if (base.length <= maxLen) return base;
+  const sliced = base.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return (lastSpace > maxLen * 0.5 ? sliced.slice(0, lastSpace) : sliced).trim() + '…';
 }
 
 const DEEP_DIVE_BANK: Record<DirectionId, DeepDiveTemplate[]> = {
@@ -97,6 +107,7 @@ const DEEP_DIVE_BANK: Record<DirectionId, DeepDiveTemplate[]> = {
   frontend: [
     {
       keywords: ['react', 'typescript', 'redux', 'vite'],
+      answerKeywords: ['virtual', 'debounce', 'usedeferredvalue', 'memo', 'profiler', 'render', 're-render', 'state'],
       targetSkill: 'React Rendering & Performance',
       question: {
         uz: 'Rezyumengizda React va katta ma’lumotlar jadvali/interfeysi bilan ishlaganingiz yozilgan. Agar sahifada 10,000 qatorli ro‘yxat bo‘lsa va har bir filter yozishda UI qotsa, qanday optimizatsiya qilasiz?',
@@ -121,6 +132,7 @@ const DEEP_DIVE_BANK: Record<DirectionId, DeepDiveTemplate[]> = {
     },
     {
       keywords: ['next.js', 'react query', 'rest api', 'tailwind css'],
+      answerKeywords: ['react query', 'cache', 'kesh', 'ssr', 'seo', 'state', 'optimistic', 'refetch', 'fcp'],
       targetSkill: 'State Management & Data Fetching',
       question: {
         uz: 'Serverdan keladigan ma’lumotlar (API state) va lokal UI holatini (client state) loyihangizda qanday ajratasiz? React Query yoki Next.js SSR qachon foydali?',
@@ -138,13 +150,14 @@ const DEEP_DIVE_BANK: Record<DirectionId, DeepDiveTemplate[]> = {
         en: 'I manage server state with React Query for automatic caching, background revalidation, and loading states, keeping modals/tabs in local state. I choose Next.js SSR when SEO and fast First Contentful Paint matter.',
       },
       idealAnswer: {
-        uz: '• Server State (React Query): Kesh, deduping, avtomatik qayta yuklash va optimistic updates uchun.\n• Client State (useState/Zustand): Faqat UI (modal, filter, sidebar) uchun.\n• Next.js SSR: SEO, ijtimoiy tarmoq prewiew va sekin internetda tez birinchi ekran (FCP) uchun.',
+        uz: '• Server State (React Query): Kesh, deduping, avtomatik qayta yuklash va optimistic updates uchun.\n• Client State (useState/Zustand): Faqat UI (modal, filter, sidebar) uchun.\n• Next.js SSR: SEO, ijtimoiy tarmoq preview va sekin internetda tez birinchi ekran (FCP) uchun.',
         ru: '• Server State (React Query): кеширование, дедупликация запросов, optimistic updates.\n• Client State: только UI.\n• Next.js SSR: SEO и быстрый первый рендер.',
         en: '• Server State (React Query): caching, request deduping, optimistic updates.\n• Client State: pure UI flags.\n• Next.js SSR: SEO and fast initial content paint on slower networks.',
       },
     },
     {
       keywords: ['typescript', 'figma', 'html5', 'css3'],
+      answerKeywords: ['union', 'generic', 'any', 'token', 'tailwind', 'aria', 'focus', 'keyboard', 'a11y'],
       targetSkill: 'TypeScript & UI Arxitektura',
       question: {
         uz: 'Figma dizayn asosida UI Kit yoki komponentlar yaratganda TypeScript va Tailwind CSS bilan qanday qilib ham moslashuvchan, ham xatosiz kod yozasiz?',
@@ -318,46 +331,90 @@ const DEEP_DIVE_BANK: Record<DirectionId, DeepDiveTemplate[]> = {
   ],
 };
 
-const CASE_STUDY_BANK: Record<DirectionId, Omit<InterviewQuestion, 'id' | 'index' | 'categoryLabel' | 'personaNote'>> = {
+interface CaseStudyTemplate {
+  targetSkill: string;
+  hint: Record<Language, string>;
+  sampleAnswer: Record<Language, string>;
+  expectedKeywords: string[];
+  idealAnswer: Record<Language, string>;
+}
+
+const CASE_STUDY_BANK: Record<DirectionId, CaseStudyTemplate> = {
   backend: {
-    category: 'case',
     targetSkill: 'Case-Study: Production Incident',
-    questionText: '',
-    hint: 'Tashxis qo‘yish, zaxira (rollback/hotfix) va kelajakda takrorlanmaslik (monitoring/test) bosqichlarini ayting.',
-    sampleAnswer: 'Avval loglar va metrikalardan (CPU, DB connections, 5xx) xato manbaini topaman. Agar oxirgi deploy sabab bo‘lsa darhol rollback qilaman, DB connection pool ni tekshiraman va so‘ng post-mortem yozib alert hamda yuklama testini qo‘shaman.',
-    expectedKeywords: ['log', 'rollback', 'metric', 'database', 'pool', 'alert', 'test'],
-    idealAnswer:
-      '1) Triage (5 daqiqa): Grafana/Sentry va DB ulanishlar poolini tekshirish.\n2) Mitigation: Oxirgi relizni rollback qilish yoki rate-limit yoqish.\n3) Root Cause & Prevention: Post-mortem, CI yuklama testi va avtomatik alertlar.',
+    hint: {
+      uz: 'Tashxis qo‘yish, zaxira (rollback/hotfix) va kelajakda takrorlanmaslik (monitoring/test) bosqichlarini ayting.',
+      ru: 'Опишите диагностику, быстрое смягчение (rollback/hotfix) и предотвращение повторов (мониторинг/тесты).',
+      en: 'Cover triage, mitigation (rollback/hotfix), and post-mortem prevention (alerts/load tests).',
+    },
+    sampleAnswer: {
+      uz: 'Avval loglar va metrikalardan (CPU, DB connections, 5xx) xato manbaini topaman. Agar oxirgi deploy sabab bo‘lsa darhol rollback qilaman, DB connection pool ni tekshiraman va so‘ng post-mortem yozib alert hamda yuklama testini qo‘shaman.',
+      ru: 'Сначала проверяю логи и метрики (CPU, DB connections, 5xx). Если причина в последнем релизе — сразу делаю rollback, проверяю pool подключений к БД, затем пишу post-mortem и добавляю алерты и нагрузочные тесты.',
+      en: 'First I triage logs and metrics (CPU, DB connections, 5xx). If the latest deploy caused it, I immediately rollback, inspect the DB connection pool, and follow up with a post-mortem, alerts, and load tests.',
+    },
+    expectedKeywords: ['log', 'rollback', 'metric', 'database', 'pool', 'alert', 'test', 'cpu', 'db'],
+    idealAnswer: {
+      uz: '1) Triage (5 daqiqa): Grafana/Sentry va DB ulanishlar poolini tekshirish.\n2) Mitigation: Oxirgi relizni rollback qilish yoki rate-limit yoqish.\n3) Root Cause & Prevention: Post-mortem, CI yuklama testi va avtomatik alertlar.',
+      ru: '1) Triage (5 мин): Grafana/Sentry и pool соединений БД.\n2) Mitigation: rollback релиза или включение rate-limit.\n3) Prevention: post-mortem, нагрузочные тесты и алерты.',
+      en: '1) Triage (5 min): check Grafana/Sentry and DB connection pools.\n2) Mitigation: rollback the release or enable rate limiting.\n3) Prevention: post-mortem, CI load tests, and automated alerts.',
+    },
   },
   frontend: {
-    category: 'case',
     targetSkill: 'Case-Study: Production UI Bug',
-    questionText: '',
-    hint: 'Brauzer konsoli/Network, reproduksiya, tezkor tuzatish va E2E/unit test qo‘shish haqida gapiring.',
-    sampleAnswer: 'Sentry va Network tab orqali xato kelayotgan endpoint yoki brauzer versiyasini aniqlayman. Error Boundary bilan sahifa oqarib ketishini to‘xtataman, hotfix chiqaraman va ushbu holat uchun avtomatik test yozaman.',
-    expectedKeywords: ['sentry', 'network', 'error boundary', 'reproduce', 'hotfix', 'test'],
-    idealAnswer:
-      '1) Reproduksiya: Sentry stack trace va Network payload ni tekshirish.\n2) Foydalanuvchi himoyasi: Error Boundary orqali oq ekran (WSOD) ni oldini olish.\n3) Fix & Guard: Hotfix reliz + regressiya testi.',
+    hint: {
+      uz: 'Brauzer konsoli/Network, reproduksiya, tezkor tuzatish va E2E/unit test qo‘shish haqida gapiring.',
+      ru: 'Расскажите про Sentry/Network, воспроизведение бага, Error Boundary, hotfix и регрессионный тест.',
+      en: 'Mention Sentry/Network inspection, reproduction, Error Boundary containment, hotfix, and regression tests.',
+    },
+    sampleAnswer: {
+      uz: 'Sentry va Network tab orqali xato kelayotgan endpoint yoki brauzer versiyasini aniqlayman. Error Boundary bilan sahifa oqarib ketishini to‘xtataman, hotfix chiqaraman va ushbu holat uchun avtomatik test yozaman.',
+      ru: 'Через Sentry и вкладку Network нахожу проблемный endpoint или версию Safari. Оборачиваю поток в Error Boundary, чтобы не было белого экрана, выпускаю hotfix и добавляю регрессионный тест.',
+      en: 'I use Sentry and the Network tab to isolate the failing endpoint or Safari incompatibility. I contain blank screens with an Error Boundary, ship a hotfix, and add a regression test.',
+    },
+    expectedKeywords: ['sentry', 'network', 'error boundary', 'reproduce', 'hotfix', 'test', 'safari'],
+    idealAnswer: {
+      uz: '1) Reproduksiya: Sentry stack trace va Network payload ni tekshirish.\n2) Foydalanuvchi himoyasi: Error Boundary orqali oq ekran (WSOD) ni oldini olish.\n3) Fix & Guard: Hotfix reliz + regressiya testi.',
+      ru: '1) Воспроизведение: Sentry stack trace и Network payload.\n2) Защита UI: Error Boundary против белого экрана.\n3) Fix & Guard: hotfix релиз и регрессионный тест.',
+      en: '1) Reproduce via Sentry stack trace and Network payload.\n2) Contain with an Error Boundary to prevent blank screens.\n3) Ship hotfix + automated regression test.',
+    },
   },
   marketing: {
-    category: 'case',
     targetSkill: 'Case-Study: Byudjet Taqsimoti',
-    questionText: '',
-    hint: 'Test byudjeti, 2-3 kanal gipotezasi, tez feedback sikli va muvaffaqiyat metrikani belgilang.',
-    sampleAnswer: '$1,000 byudjetni 70/30 qoidada taqsimlayman: $700 ni eng ishonchli kanalga (Meta/Telegram Ads) 3 xil kreativ bilan, $300 ni yangi kanal testiga qo‘yaman. 5 kun ichida CPL va malakali lidlar ulushiga qarab g‘olibga byudjetni ko‘chiraman.',
-    expectedKeywords: ['test', 'cpl', 'byudjet', 'kanal', 'kreativ', 'konversiya', 'metrika'],
-    idealAnswer:
-      '1) 70/20/10 taqsimot: asosiy kanal + retargeting + eksperiment.\n2) 5–7 kunlik tezkor sprint va 3 ta kreativ gipoteza.\n3) Qaror: Eng arzon malakali lid (SQL/CAC) bergan bog‘lamaga masshtab berish.',
+    hint: {
+      uz: 'Test byudjeti, 2-3 kanal gipotezasi, tez feedback sikli va muvaffaqiyat metrikani belgilang.',
+      ru: 'Укажите распределение бюджета по каналам, быстрый цикл тестов и ключевую метрику успеха (CPL/CAC).',
+      en: 'Outline budget split across test channels, short feedback loops, and success metrics (CPL/CAC).',
+    },
+    sampleAnswer: {
+      uz: '$1,000 byudjetni 70/30 qoidada taqsimlayman: $700 ni eng ishonchli kanalga (Meta/Telegram Ads) 3 xil kreativ bilan, $300 ni yangi kanal testiga qo‘yaman. 5 kun ichida CPL va malakali lidlar ulushiga qarab g‘olibga byudjetni ko‘chiraman.',
+      ru: 'Делю $1,000 по схеме 70/30: $700 в основной канал (Meta/Telegram Ads) с 3 креативами, $300 на тест гипотез. Через 5 дней масштабирую связку с лучшим CPL и качеством лидов.',
+      en: 'I split $1,000 70/30: $700 into the highest-intent channel with 3 creative angles, $300 into experiments. After 5 days I shift spend toward the winner based on CPL and qualified lead rate.',
+    },
+    expectedKeywords: ['test', 'cpl', 'byudjet', 'budget', 'kanal', 'channel', 'kreativ', 'creative', 'cac', 'konversiya', 'бюджет', 'канал'],
+    idealAnswer: {
+      uz: '1) 70/20/10 taqsimot: asosiy kanal + retargeting + eksperiment.\n2) 5–7 kunlik tezkor sprint va 3 ta kreativ gipoteza.\n3) Qaror: Eng arzon malakali lid (SQL/CAC) bergan bog‘lamaga masshtab berish.',
+      ru: '1) Распределение 70/20/10: база + ретаргет + эксперимент.\n2) Короткий спринт 5–7 дней и 3 креативные гипотезы.\n3) Масштабирование связки с лучшим SQL/CAC.',
+      en: '1) 70/20/10 split: proven channel + retargeting + experiment.\n2) 5–7 day sprint with 3 creative hooks.\n3) Scale the winning angle based on qualified CPL/CAC.',
+    },
   },
   finance: {
-    category: 'case',
     targetSkill: 'Case-Study: Yangi Filial Qarori',
-    questionText: '',
-    hint: 'CapEx, Break-even nuqtasi, Payback period va pessimistik ssenariy (stress-test) haqida gapiring.',
-    sampleAnswer: 'Yangi filial uchun boshlang‘ich CapEx, oylik doimiy xarajatlar (ijara, maosh) va kutilayotgan marjani hisoblab Break-even nuqtasini topaman. Optimistik, bazaviy va pessimistik 3 ssenariyda Payback Period 12 oydan oshmasa va IRR yuqori bo‘lsa tavsiya beraman.',
-    expectedKeywords: ['capex', 'break-even', 'payback', 'ssenariy', 'foyda', 'xarajat', 'marja'],
-    idealAnswer:
-      '1) Investitsiya (CapEx) va oylik OpEx ni aniq hisoblash.\n2) Break-even savdo hajmi va Payback Period ni aniqlash.\n3) 3 ssenariyli stress-test (agar savdo -25% bo‘lsa ham zarar ko‘rmasligi).',
+    hint: {
+      uz: 'CapEx, Break-even nuqtasi, Payback period va pessimistik ssenariy (stress-test) haqida gapiring.',
+      ru: 'Опишите CapEx, точку безубыточности (Break-even), Payback Period и стресс-тест сценарии.',
+      en: 'Cover CapEx, break-even volume, payback period, IRR, and downside stress-test scenarios.',
+    },
+    sampleAnswer: {
+      uz: 'Yangi filial uchun boshlang‘ich CapEx, oylik doimiy xarajatlar (ijara, maosh) va kutilayotgan marjani hisoblab Break-even nuqtasini topaman. Optimistik, bazaviy va pessimistik 3 ssenariyda Payback Period 12 oydan oshmasa va IRR yuqori bo‘lsa tavsiya beraman.',
+      ru: 'Рассчитываю CapEx, постоянные расходы (OpEx) и маржу для точки безубыточности (Break-even). Строю 3 сценария: если Payback Period до 12 месяцев и IRR выше порога — рекомендую запуск.',
+      en: 'I model upfront CapEx, fixed OpEx, and contribution margin to find break-even volume. Across base, upside, and downside scenarios, I greenlight if payback stays under 12 months with strong IRR.',
+    },
+    expectedKeywords: ['capex', 'break-even', 'payback', 'ssenariy', 'scenario', 'opex', 'irr', 'marja', 'margin', 'foyda', 'сценарий'],
+    idealAnswer: {
+      uz: '1) Investitsiya (CapEx) va oylik OpEx ni aniq hisoblash.\n2) Break-even savdo hajmi va Payback Period ni aniqlash.\n3) 3 ssenariyli stress-test (agar savdo -25% bo‘lsa ham zarar ko‘rmasligi).',
+      ru: '1) Расчёт CapEx и ежемесячного OpEx.\n2) Точка Break-even и Payback Period.\n3) Стресс-тест из 3 сценариев (устойчивость при падении выручки на 25%).',
+      en: '1) Quantify CapEx and monthly OpEx.\n2) Compute break-even sales and payback period.\n3) Run a 3-scenario stress test (stays viable even at -25% revenue).',
+    },
   },
 };
 
@@ -390,14 +447,16 @@ export function generateInterviewQuestions(
   lang: Language
 ): InterviewQuestion[] {
   const prefix = getPersonaPrefix(persona, lang);
-  const firstProject = profile.projects[0] ?? profile.skills.slice(0, 3).join(', ');
+  const firstProjectFull = profile.projects[0] ?? profile.skills.slice(0, 3).join(', ');
+  const firstProjectLabel = truncateWords(firstProjectFull, 64);
+  const firstProjectShort = truncateWords(firstProjectFull, 44);
   const topSkills = profile.skills.slice(0, 4).join(', ');
 
   // Q1: Intro & Experience Defense
   const q1Text: Record<Language, string> = {
-    uz: `Assalomu alaykum, ${profile.candidateName}! Rezyumengizni ko‘rib chiqdik (${topSkills}). O‘zingiz va ayniqsa "${firstProject.slice(0, 90)}" loyihasidagi shaxsiy hissangiz haqida 1 daqiqada qisqacha gapirib bering.`,
-    ru: `Здравствуйте, ${profile.candidateName}! Мы изучили ваше резюме (${topSkills}). Расскажите за 1 минуту о вашем опыте и личном вкладе в проект «${firstProject.slice(0, 90)}».`,
-    en: `Hello ${profile.candidateName}! We reviewed your resume (${topSkills}). In about a minute, walk us through your experience and your personal ownership in "${firstProject.slice(0, 90)}".`,
+    uz: `Assalomu alaykum, ${profile.candidateName}! Rezyumengizni ko‘rib chiqdik (${topSkills}). O‘zingiz va ayniqsa "${firstProjectLabel}" loyihasidagi shaxsiy hissangiz haqida 1 daqiqada qisqacha gapirib bering.`,
+    ru: `Здравствуйте, ${profile.candidateName}! Мы изучили ваше резюме (${topSkills}). Расскажите за 1 минуту о вашем опыте и личном вкладе в проект «${firstProjectLabel}».`,
+    en: `Hello ${profile.candidateName}! We reviewed your resume (${topSkills}). In about a minute, walk us through your experience and your personal ownership in "${firstProjectLabel}".`,
   };
 
   const q1: InterviewQuestion = {
@@ -420,10 +479,10 @@ export function generateInterviewQuestions(
           : 'Structure your pitch as: Context/Problem → Your exact actions → Measurable outcome.',
     sampleAnswer:
       lang === 'uz'
-        ? `Men ${topSkills} yo‘nalishida ishlayman. "${firstProject.slice(0, 50)}" loyihasida asosiy modulni noldan yozdim, jarayonni avtomatlashtirdim va natijada tizim tezligi hamda samaradorligini sezilarli oshirdim.`
+        ? `Men ${topSkills} yo‘nalishida ishlayman. "${firstProjectShort}" loyihasida asosiy modulni noldan yozdim, jarayonni avtomatlashtirdim va natijada tizim tezligini 35% ga oshirdim.`
         : lang === 'ru'
-          ? `Я специализируюсь на ${topSkills}. В проекте «${firstProject.slice(0, 50)}» я отвечал за ключевой модуль, оптимизировал процесс и добился измеримого роста эффективности.`
-          : `I specialize in ${topSkills}. On "${firstProject.slice(0, 50)}", I owned the core workflow end-to-end, eliminated bottlenecks, and delivered measurable speed and reliability gains.`,
+          ? `Я специализируюсь на ${topSkills}. В проекте «${firstProjectShort}» я отвечал за ключевой модуль, оптимизировал процесс и ускорил работу системы на 35%.`
+          : `I specialize in ${topSkills}. On "${firstProjectShort}", I owned the core workflow end-to-end, eliminated bottlenecks, and improved system performance by 35%.`,
     expectedKeywords: ['loyiha', 'natija', 'tajriba', 'modul', 'tezlik', 'project', 'result', 'проект', 'результат'],
     idealAnswer:
       lang === 'uz'
@@ -457,7 +516,7 @@ export function generateInterviewQuestions(
     personaNote: prefix,
     hint: tpl.hint[lang],
     sampleAnswer: tpl.sampleAnswer[lang],
-    expectedKeywords: tpl.keywords.concat(['test', 'cache', 'index', 'metric', 'error', 'star', 'kesh', 'indeks', 'natija']),
+    expectedKeywords: (tpl.answerKeywords ?? tpl.keywords).concat(['test', 'cache', 'index', 'metric', 'error', 'star', 'kesh', 'indeks', 'natija']),
     idealAnswer: tpl.idealAnswer[lang],
   }));
 
@@ -498,10 +557,10 @@ export function generateInterviewQuestions(
     targetSkill: caseTemplate.targetSkill,
     questionText: caseQuestionMap[direction][lang],
     personaNote: prefix,
-    hint: caseTemplate.hint,
-    sampleAnswer: caseTemplate.sampleAnswer,
+    hint: caseTemplate.hint[lang],
+    sampleAnswer: caseTemplate.sampleAnswer[lang],
     expectedKeywords: caseTemplate.expectedKeywords,
-    idealAnswer: caseTemplate.idealAnswer,
+    idealAnswer: caseTemplate.idealAnswer[lang],
   };
 
   return [q1, ...deepQuestions, q5];
@@ -660,7 +719,7 @@ export function evaluateAnswer(
     score: finalScore,
     personaReply: personaReplies[persona][lang],
     strengths,
-    mistakes,
+    mistakes: finalScore >= 9.5 ? [] : mistakes,
     coachingTip: question.hint,
     matchedKeywords,
     missingKeywords,

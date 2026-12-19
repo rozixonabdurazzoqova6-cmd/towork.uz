@@ -24,6 +24,7 @@ interface LoginScreenProps {
   onChangeLang: (lang: Language) => void;
   t: Translations;
   onAuthSuccess: (user: AuthUser) => void;
+  onContinueAsGuest: () => void;
   onBack: () => void;
 }
 
@@ -35,6 +36,7 @@ export function LoginScreen({
   onChangeLang,
   t,
   onAuthSuccess,
+  onContinueAsGuest,
   onBack,
 }: LoginScreenProps) {
   const [mode, setMode] = useState<AuthMode>('login');
@@ -443,7 +445,7 @@ export function LoginScreen({
 
               <button
                 type="button"
-                onClick={onBack}
+                onClick={onContinueAsGuest}
                 disabled={authSuccess}
                 className="flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-white/15 bg-white/[0.02] text-[13px] font-medium text-slate-200 transition hover:border-sky-300/35 hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-70"
               >

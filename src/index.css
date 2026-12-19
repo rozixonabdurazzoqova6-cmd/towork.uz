@@ -109,9 +109,30 @@
 }
 
 @media print {
-  body {
+  html,
+  body,
+  body > div,
+  main,
+  section,
+  article,
+  div {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
+    box-shadow: none !important;
+  }
+  article,
+  section > div {
+    border-color: #cbd5e1 !important;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  li,
+  span {
+    color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a !important;
   }
   .no-print {
     display: none !important;

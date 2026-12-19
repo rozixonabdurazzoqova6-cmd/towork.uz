@@ -82,17 +82,25 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const clearUrlHash = () => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
   const handleEnterApp = (preselectedDirection?: DirectionId) => {
     if (preselectedDirection) {
       setDirection(preselectedDirection);
       setParsedResume(null);
     }
+    clearUrlHash();
     setStep(1);
     setView('app');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenLogin = (from: 'landing' | 'app') => {
+    clearUrlHash();
     setReturnView(from);
     setView('login');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -124,12 +132,15 @@ export function App() {
         onChangeLang={setLang}
         t={t}
         onAuthSuccess={(loggedInUser) => {
+          clearUrlHash();
           setUser(loggedInUser);
           setStep(1);
           setView('app');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        onContinueAsGuest={() => handleEnterApp()}
         onBack={() => {
+          clearUrlHash();
           setView(returnView);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
@@ -169,6 +180,7 @@ export function App() {
         onChangeLang={setLang}
         onNavigateStep={(target) => setStep(target)}
         onGoHome={() => {
+          clearUrlHash();
           setView('landing');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}

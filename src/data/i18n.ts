@@ -36,6 +36,7 @@ export interface Translations {
     difficultyLabel: string;
     personaLabel: string;
     startBtn: string;
+    mvpBadge: string;
   };
   pipeline: {
     heading: string;
@@ -94,6 +95,9 @@ export interface Translations {
     buildingReportTitle: string;
     buildingReportDesc: string;
     exitBtn: string;
+    hintPrefix: string;
+    piiMaskedBadge: string;
+    skillsHeading: string;
   };
   report: {
     heading: string;
@@ -278,6 +282,7 @@ export const I18N: Record<Language, Translations> = {
       difficultyLabel: '2. Qiyinlik darajasi',
       personaLabel: '3. Suhbatdosh personasi (AI xarakteri)',
       startBtn: 'Davom etish: Rezyume yuklash',
+      mvpBadge: 'MVP v1.0 • 5 AI savol',
     },
     pipeline: {
       heading: '4 qadamda intervyuga to‘liq tayyorgarlik',
@@ -337,7 +342,10 @@ export const I18N: Record<Language, Translations> = {
       thinkingText: 'AI javobingizni tahlil qilmoqda...',
       buildingReportTitle: 'Yakuniy Coaching Hisoboti tayyorlanmoqda',
       buildingReportDesc: '5 ta javob 10 ballik rubrika, STAR tuzilmasi va texnik chuqurlik bo‘yicha baholanmoqda...',
-      exitBtn: 'Chiqish',
+      exitBtn: 'Intervyuni tugatish',
+      hintPrefix: 'Maslahat:',
+      piiMaskedBadge: 'PII himoyalangan',
+      skillsHeading: 'Ko‘nikmalar',
     },
     report: {
       heading: 'Yakuniy Intervyu Tahlili va Active Coaching',
@@ -558,6 +566,7 @@ export const I18N: Record<Language, Translations> = {
       difficultyLabel: '2. Уровень сложности',
       personaLabel: '3. Персона интервьюера',
       startBtn: 'Далее: Загрузить резюме',
+      mvpBadge: 'MVP v1.0 • 5 AI-вопросов',
     },
     pipeline: {
       heading: '4 шага до уверенного оффера',
@@ -617,7 +626,10 @@ export const I18N: Record<Language, Translations> = {
       thinkingText: 'AI анализирует ваш ответ...',
       buildingReportTitle: 'Формируем финальный Coaching-отчёт',
       buildingReportDesc: 'Оцениваем все 5 ответов по 10-балльной шкале, структуре STAR и глубине...',
-      exitBtn: 'Выйти',
+      exitBtn: 'Завершить',
+      hintPrefix: 'Подсказка:',
+      piiMaskedBadge: 'PII скрыты',
+      skillsHeading: 'Навыки',
     },
     report: {
       heading: 'Итоги интервью и Active Coaching',
@@ -838,6 +850,7 @@ export const I18N: Record<Language, Translations> = {
       difficultyLabel: '2. Difficulty level',
       personaLabel: '3. Interviewer persona',
       startBtn: 'Continue: Upload Resume',
+      mvpBadge: 'MVP v1.0 • 5 AI Questions',
     },
     pipeline: {
       heading: '4 steps to interview readiness',
@@ -897,7 +910,10 @@ export const I18N: Record<Language, Translations> = {
       thinkingText: 'AI is evaluating your answer...',
       buildingReportTitle: 'Generating Final Coaching Report',
       buildingReportDesc: 'Scoring all 5 answers across technical depth, STAR structure, and resume defense...',
-      exitBtn: 'Exit',
+      exitBtn: 'End interview',
+      hintPrefix: 'Hint:',
+      piiMaskedBadge: 'PII Masked',
+      skillsHeading: 'Skills',
     },
     report: {
       heading: 'Final Interview Report & Active Coaching',
