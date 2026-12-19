@@ -481,47 +481,8 @@ export function GuestLandingPage({
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section id="faq" className="border-t border-white/[0.07] py-20 sm:py-24">
-        <div className="mx-auto max-w-3xl px-5 sm:px-8">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-            {g.faqSection.heading}
-          </h2>
-
-          <div className="mt-10 space-y-3">
-            {g.faqSection.items.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={item.q}
-                  className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.03]"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-white transition hover:bg-white/[0.03]"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-white/55 transition-transform ${
-                        isOpen ? 'rotate-180 text-white' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-white/[0.06] px-5 py-4 text-xs leading-relaxed text-white/65 sm:text-sm">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Bottom CTA & Footer */}
-      <section className="px-5 pb-16 pt-6 sm:px-8">
+      {/* Bottom CTA Banner */}
+      <section className="px-5 py-14 sm:px-8">
         <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/12 bg-white/[0.04] px-6 py-14 text-center backdrop-blur-xl sm:px-12">
           <div
             className="pointer-events-none absolute inset-0 opacity-60"
@@ -559,16 +520,45 @@ export function GuestLandingPage({
             </div>
           </div>
         </div>
+      </section>
 
-        <footer className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/[0.07] pt-6 text-center text-xs text-white/45 md:flex-row md:text-left">
-          <div>
-            <span className="font-semibold text-white/80">{t.footer.teamTitle}</span>
-            <p className="mt-1 text-[11px] text-white/45">{t.footer.teamDesc}</p>
+      {/* FAQ Section */}
+      <section id="faq" className="border-t border-white/[0.07] py-16 sm:py-20">
+        <div className="mx-auto max-w-3xl px-5 sm:px-8">
+          <h2 className="text-center text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            {g.faqSection.heading}
+          </h2>
+
+          <div className="mt-10 space-y-3">
+            {g.faqSection.items.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.03]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium text-white transition hover:bg-white/[0.03]"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-white/55 transition-transform ${
+                        isOpen ? 'rotate-180 text-white' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-white/[0.06] px-5 py-4 text-xs leading-relaxed text-white/65 sm:text-sm">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <span className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-[11px] text-white/50">
-            {t.footer.mvpNote}
-          </span>
-        </footer>
+        </div>
       </section>
     </div>
   );
