@@ -1,6 +1,7 @@
 import type { DirectionId, ParsedResume, PiiMaskStats } from '../types/interview';
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB (reja.md Security Layer)
+const MAX_PDF_PAGES = 15;
 
 const SKILL_DICTIONARY: string[] = [
   'Python', 'FastAPI', 'Django', 'Django REST Framework', 'Flask', 'PostgreSQL',
@@ -14,79 +15,162 @@ const SKILL_DICTIONARY: string[] = [
   'Power BI', 'SQL', 'DCF', 'Budgeting', 'Cohort Analysis',
 ];
 
-export function validatePdfFile(file: File): { valid: boolean; reason?: 'type' | 'size' } {
-  const isPdfName = file.name.toLowerCase().endsWith('.pdf');
-  const isPdfMime = file.type === 'application/pdf' || file.type === '';
-  if (!isPdfName || !isPdfMime) {
+export type ResumeFileKind = 'pdf' | 'docx';
+
+export function validateResumeFile(
+  file: File
+): { valid: boolean; kind?: ResumeFileKind; reason?: 'type' | 'size' } {
+  const lowerName = file.name.toLowerCase();
+  const kind: ResumeFileKind | undefined = lowerName.endsWith('.pdf')
+    ? 'pdf'
+    : lowerName.endsWith('.docx')
+      ? 'docx'
+      : undefined;
+
+  if (!kind) {
     return { valid: false, reason: 'type' };
   }
+
+  // Block clearly unrelated MIME types while allowing empty / octet-stream / x-pdf on Windows
+  const mime = (file.type || '').toLowerCase();
+  if (
+    mime.startsWith('image/') ||
+    mime.startsWith('video/') ||
+    mime.startsWith('audio/') ||
+    mime === 'text/html'
+  ) {
+    return { valid: false, reason: 'type' };
+  }
+
   if (file.size > MAX_FILE_SIZE_BYTES) {
     return { valid: false, reason: 'size' };
   }
-  return { valid: true };
+
+  return { valid: true, kind };
 }
 
 /**
- * Lightweight browser-native PDF text extractor for uncompressed PDF text streams
- * and plain-text PDFs. If a PDF is heavily compressed/scanned, returns empty string
- * so the UI cleanly prompts manual paste or sample load without failing.
+ * Extracts text from real-world PDFs (including FlateDecode-compressed and Unicode PDFs)
+ * directly in the browser using pdfjs-dist and a Vite-bundled local worker.
  */
 export async function extractTextFromPdfFile(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer();
-  const decoder = new TextDecoder('latin1');
-  const raw = decoder.decode(buffer);
+  const [pdfjsLib, workerModule] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ]);
 
-  const chunks: string[] = [];
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
 
-  // Extract parenthesized PDF text literals: (Hello World) Tj / TJ
-  const literalRegex = /\(([^()\\]{2,200}(?:\\.[^()\\]{0,200})*)\)\s*(?:Tj|'|")/g;
-  let match: RegExpExecArray | null;
-  while ((match = literalRegex.exec(raw)) !== null) {
-    const cleaned = match[1]
-      .replace(/\\n/g, '\n')
-      .replace(/\\r/g, ' ')
-      .replace(/\\t/g, ' ')
-      .replace(/\\\(/g, '(')
-      .replace(/\\\)/g, ')')
-      .replace(/\\\\/g, '\\');
-    if (/[A-Za-z0-9\u0400-\u04FF]/.test(cleaned)) {
-      chunks.push(cleaned);
+  const data = new Uint8Array(await file.arrayBuffer());
+  const loadingTask = pdfjsLib.getDocument({ data });
+  const pdf = await loadingTask.promise;
+
+  const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
+  const lines: string[] = [];
+
+  for (let pageNum = 1; pageNum <= pageCount; pageNum += 1) {
+    const page = await pdf.getPage(pageNum);
+    const textContent = await page.getTextContent();
+
+    let currentLine = '';
+    let lastY: number | null = null;
+
+    for (const rawItem of textContent.items) {
+      if (!('str' in rawItem)) continue;
+      const item = rawItem as { str: string; hasEOL?: boolean; transform?: number[] };
+      const text = item.str;
+      const y = Array.isArray(item.transform) ? item.transform[5] : null;
+
+      // Start a new line when Y coordinate shifts noticeably
+      if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+        if (currentLine.trim()) {
+          lines.push(currentLine.trim());
+        }
+        currentLine = '';
+      }
+
+      if (text) {
+        currentLine += currentLine && !currentLine.endsWith(' ') && !text.startsWith(' ')
+          ? ` ${text}`
+          : text;
+      }
+
+      if (item.hasEOL) {
+        if (currentLine.trim()) {
+          lines.push(currentLine.trim());
+        }
+        currentLine = '';
+        lastY = null;
+      } else if (y !== null) {
+        lastY = y;
+      }
+    }
+
+    if (currentLine.trim()) {
+      lines.push(currentLine.trim());
     }
   }
 
-  // Also inspect TJ array strings: [(Hello) -20 (World)] TJ
-  const arrayRegex = /\[([^\]]{3,800})\]\s*TJ/g;
-  while ((match = arrayRegex.exec(raw)) !== null) {
-    const inner = match[1];
-    const partRegex = /\(([^()\\]{1,150}(?:\\.[^()\\]{0,150})*)\)/g;
-    let partMatch: RegExpExecArray | null;
-    const lineParts: string[] = [];
-    while ((partMatch = partRegex.exec(inner)) !== null) {
-      lineParts.push(
-        partMatch[1]
-          .replace(/\\\(/g, '(')
-          .replace(/\\\)/g, ')')
-          .replace(/\\\\/g, '\\')
-      );
+  return lines.join('\n').trim();
+}
+
+function extractParagraphsFromDocxXml(xmlString: string): string[] {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlString, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length > 0) {
+    return [];
+  }
+
+  const paragraphs = doc.getElementsByTagNameNS('*', 'p');
+  const results: string[] = [];
+
+  for (let i = 0; i < paragraphs.length; i += 1) {
+    const p = paragraphs[i];
+    const runs = p.getElementsByTagNameNS('*', 't');
+    let line = '';
+    for (let j = 0; j < runs.length; j += 1) {
+      line += runs[j].textContent ?? '';
     }
-    const joined = lineParts.join('');
-    if (/[A-Za-z0-9\u0400-\u04FF]{2,}/.test(joined)) {
-      chunks.push(joined);
+    const cleaned = line.replace(/\s+/g, ' ').trim();
+    if (cleaned) {
+      results.push(cleaned);
     }
   }
 
-  const combined = chunks
-    .join(' ')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
+  return results;
+}
 
-  // Ensure extracted text actually looks like human-readable resume content
-  const readableWords = combined.match(/[A-Za-z\u0400-\u04FF]{3,}/g) ?? [];
-  if (readableWords.length < 10) {
+/**
+ * Extracts text from Word (.docx) resumes directly in the browser using jszip + XML parsing.
+ */
+export async function extractTextFromDocxFile(file: File): Promise<string> {
+  const JSZip = (await import('jszip')).default;
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+
+  const lines: string[] = [];
+
+  const headerFile = zip.file('word/header1.xml');
+  if (headerFile) {
+    const headerXml = await headerFile.async('text');
+    lines.push(...extractParagraphsFromDocxXml(headerXml));
+  }
+
+  const docFile = zip.file('word/document.xml');
+  if (!docFile) {
     return '';
   }
 
-  return combined;
+  const docXml = await docFile.async('text');
+  lines.push(...extractParagraphsFromDocxXml(docXml));
+
+  return lines.join('\n').trim();
+}
+
+export async function extractTextFromResumeFile(
+  file: File,
+  kind: ResumeFileKind
+): Promise<string> {
+  return kind === 'pdf' ? extractTextFromPdfFile(file) : extractTextFromDocxFile(file);
 }
 
 export function maskPII(rawText: string): { maskedText: string; stats: PiiMaskStats } {
@@ -131,7 +215,7 @@ export function maskPII(rawText: string): { maskedText: string; stats: PiiMaskSt
 export function parseResumeToProfile(
   rawText: string,
   direction: DirectionId,
-  options: { fileName: string; fileSizeBytes: number; source: 'pdf' | 'sample' | 'manual' }
+  options: { fileName: string; fileSizeBytes: number; source: 'pdf' | 'docx' | 'sample' | 'manual' }
 ): ParsedResume {
   const { maskedText, stats } = maskPII(rawText);
   const lower = maskedText.toLowerCase();

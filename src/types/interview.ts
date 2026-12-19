@@ -24,7 +24,7 @@ export interface ParsedResume {
   skills: string[];
   projects: string[];
   experienceSummary: string;
-  source: 'pdf' | 'sample' | 'manual';
+  source: 'pdf' | 'docx' | 'sample' | 'manual';
   parsedAt: string;
 }
 

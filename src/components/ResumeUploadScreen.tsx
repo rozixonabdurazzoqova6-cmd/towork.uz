@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Code2,
   FileText,
+  Loader2,
   Lock,
   ShieldCheck,
   Sparkles,
@@ -15,9 +16,9 @@ import type { DirectionId, Language, ParsedResume } from '../types/interview';
 import type { Translations } from '../data/i18n';
 import { DIRECTIONS, SAMPLE_RESUMES } from '../data/presets';
 import {
-  extractTextFromPdfFile,
+  extractTextFromResumeFile,
   parseResumeToProfile,
-  validatePdfFile,
+  validateResumeFile,
 } from '../utils/resumeParser';
 
 interface ResumeUploadScreenProps {
@@ -41,6 +42,7 @@ export function ResumeUploadScreen({
 }: ResumeUploadScreenProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isParsing, setIsParsing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showManual, setShowManual] = useState(false);
   const [manualText, setManualText] = useState(parsedResume?.rawText ?? '');
@@ -50,28 +52,36 @@ export function ResumeUploadScreen({
 
   const handleFile = async (file: File) => {
     setErrorMsg(null);
-    const validation = validatePdfFile(file);
-    if (!validation.valid) {
+    const validation = validateResumeFile(file);
+    if (!validation.valid || !validation.kind) {
       setErrorMsg(
         validation.reason === 'size' ? t.resume.errorTooLarge : t.resume.errorInvalidType
       );
       return;
     }
 
-    const extracted = await extractTextFromPdfFile(file);
-    if (!extracted) {
+    setIsParsing(true);
+    try {
+      const extracted = await extractTextFromResumeFile(file, validation.kind);
+      if (!extracted || extracted.trim().length < 20) {
+        setShowManual(true);
+        setErrorMsg(t.resume.errorEmptyPdf);
+        return;
+      }
+
+      setManualText(extracted);
+      const profile = parseResumeToProfile(extracted, direction, {
+        fileName: file.name,
+        fileSizeBytes: file.size,
+        source: validation.kind,
+      });
+      onResumeParsed(profile);
+    } catch {
       setShowManual(true);
       setErrorMsg(t.resume.errorEmptyPdf);
-      return;
+    } finally {
+      setIsParsing(false);
     }
-
-    setManualText(extracted);
-    const profile = parseResumeToProfile(extracted, direction, {
-      fileName: file.name,
-      fileSizeBytes: file.size,
-      source: 'pdf',
-    });
-    onResumeParsed(profile);
   };
 
   const handleLoadSample = () => {
@@ -93,7 +103,7 @@ export function ResumeUploadScreen({
       return;
     }
     const profile = parseResumeToProfile(manualText, direction, {
-      fileName: 'Manual_Resume_Input.pdf',
+      fileName: 'Manual_Resume_Input.txt',
       fileSizeBytes: new Blob([manualText]).size,
       source: 'manual',
     });
@@ -131,34 +141,38 @@ export function ResumeUploadScreen({
           <div
             onDragOver={(e) => {
               e.preventDefault();
-              setIsDragging(true);
+              if (!isParsing) setIsDragging(true);
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={(e) => {
               e.preventDefault();
               setIsDragging(false);
+              if (isParsing) return;
               const file = e.dataTransfer.files?.[0];
               if (file) void handleFile(file);
             }}
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => !isParsing && fileInputRef.current?.click()}
             role="button"
             tabIndex={0}
+            aria-busy={isParsing}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+              if (!isParsing && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 fileInputRef.current?.click();
               }
             }}
             className={`cursor-pointer rounded-2xl border-2 border-dashed p-7 text-center backdrop-blur-xl transition-all ${
-              isDragging
-                ? 'border-sky-400 bg-sky-400/15 shadow-[0_0_28px_rgba(56,189,248,0.2)]'
-                : 'border-sky-200/20 bg-[#081330]/60 hover:border-sky-400/50 hover:bg-[#0b1940]/70'
+              isParsing
+                ? 'cursor-wait border-sky-400/50 bg-[#0b1940]/70'
+                : isDragging
+                  ? 'border-sky-400 bg-sky-400/15 shadow-[0_0_28px_rgba(56,189,248,0.2)]'
+                  : 'border-sky-200/20 bg-[#081330]/60 hover:border-sky-400/50 hover:bg-[#0b1940]/70'
             }`}
           >
             <input
               ref={fileInputRef}
               type="file"
-              accept="application/pdf,.pdf"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -167,9 +181,15 @@ export function ResumeUploadScreen({
               }}
             />
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/25 bg-sky-400/15 text-sky-300">
-              <UploadCloud className="h-6 w-6" />
+              {isParsing ? (
+                <Loader2 className="h-6 w-6 animate-spin" />
+              ) : (
+                <UploadCloud className="h-6 w-6" />
+              )}
             </div>
-            <h2 className="mt-4 text-sm font-bold text-white">{t.resume.dropTitle}</h2>
+            <h2 className="mt-4 text-sm font-bold text-white">
+              {isParsing ? t.resume.parsingLabel : t.resume.dropTitle}
+            </h2>
             <p className="mt-1 text-xs text-sky-100/60">{t.resume.dropSubtitle}</p>
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-sky-200/15 bg-[#050d24]/80 px-3 py-1 text-[11px] font-semibold text-sky-200/80">
               <Lock className="h-3 w-3 text-sky-300" />
@@ -181,8 +201,9 @@ export function ResumeUploadScreen({
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
+              disabled={isParsing}
               onClick={handleLoadSample}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-sky-400/35 bg-sky-400/12 px-4 py-2.5 text-xs font-bold text-sky-200 transition-colors hover:bg-sky-400/20"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-sky-400/35 bg-sky-400/12 px-4 py-2.5 text-xs font-bold text-sky-200 transition-colors hover:bg-sky-400/20 disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4 text-sky-300" />
               <span>{t.resume.sampleBtn}</span>
@@ -313,6 +334,7 @@ export function ResumeUploadScreen({
                     {
                       candidate: parsedResume.candidateName,
                       direction,
+                      source: parsedResume.source,
                       skills: parsedResume.skills,
                       projects: parsedResume.projects,
                       piiMasked: parsedResume.piiStats,
