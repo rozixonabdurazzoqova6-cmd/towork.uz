@@ -17,16 +17,20 @@ import type { Translations } from '../data/i18n';
 import { DIRECTIONS, SAMPLE_RESUMES } from '../data/presets';
 import {
   extractTextFromResumeFile,
+  maskPII,
   parseResumeToProfile,
+  validateResumeContentLocal,
   validateResumeFile,
 } from '../utils/resumeParser';
+import { analyzeResumeWithAI } from '../utils/aiClient';
 
 interface ResumeUploadScreenProps {
   lang: Language;
   t: Translations;
   direction: DirectionId;
   parsedResume: ParsedResume | null;
-  onResumeParsed: (resume: ParsedResume) => void;
+  isGeneratingQuestions?: boolean;
+  onResumeParsed: (resume: ParsedResume | null) => void;
   onBack: () => void;
   onStartInterview: () => void;
 }
@@ -36,6 +40,7 @@ export function ResumeUploadScreen({
   t,
   direction,
   parsedResume,
+  isGeneratingQuestions = false,
   onResumeParsed,
   onBack,
   onStartInterview,
@@ -50,10 +55,57 @@ export function ResumeUploadScreen({
 
   const selectedDirection = DIRECTIONS.find((d) => d.id === direction);
 
+  const runValidationAndParse = async (
+    rawText: string,
+    meta: { fileName: string; fileSizeBytes: number; source: 'pdf' | 'docx' | 'sample' | 'manual' }
+  ) => {
+    // Skip strict rejection only for built-in sample resumes
+    if (meta.source !== 'sample') {
+      const localCheck = validateResumeContentLocal(rawText, lang);
+      if (!localCheck.isResume) {
+        onResumeParsed(null);
+        setErrorMsg(localCheck.reason || t.resume.errorNotResume);
+        return;
+      }
+
+      // Mask PII before sending to Gemini AI
+      const { maskedText, stats } = maskPII(rawText);
+      const aiAnalysis = await analyzeResumeWithAI(maskedText, direction, lang);
+
+      if (aiAnalysis) {
+        if (!aiAnalysis.isResume || aiAnalysis.confidence < 0.65) {
+          onResumeParsed(null);
+          setErrorMsg(aiAnalysis.rejectionReason || t.resume.errorNotResume);
+          return;
+        }
+
+        const localFallback = parseResumeToProfile(rawText, direction, meta);
+        onResumeParsed({
+          ...localFallback,
+          maskedText,
+          piiStats: stats,
+          candidateName: aiAnalysis.candidateName || localFallback.candidateName,
+          skills: aiAnalysis.skills.length > 0 ? aiAnalysis.skills : localFallback.skills,
+          projects:
+            aiAnalysis.projects.length > 0 ? aiAnalysis.projects : localFallback.projects,
+          experienceSummary:
+            aiAnalysis.experienceSummary || localFallback.experienceSummary,
+          aiValidated: true,
+          documentType: aiAnalysis.documentType,
+        });
+        return;
+      }
+    }
+
+    const profile = parseResumeToProfile(rawText, direction, meta);
+    onResumeParsed(profile);
+  };
+
   const handleFile = async (file: File) => {
     setErrorMsg(null);
     const validation = validateResumeFile(file);
     if (!validation.valid || !validation.kind) {
+      onResumeParsed(null);
       setErrorMsg(
         validation.reason === 'size' ? t.resume.errorTooLarge : t.resume.errorInvalidType
       );
@@ -64,19 +116,20 @@ export function ResumeUploadScreen({
     try {
       const extracted = await extractTextFromResumeFile(file, validation.kind);
       if (!extracted || extracted.trim().length < 20) {
+        onResumeParsed(null);
         setShowManual(true);
         setErrorMsg(t.resume.errorEmptyPdf);
         return;
       }
 
       setManualText(extracted);
-      const profile = parseResumeToProfile(extracted, direction, {
+      await runValidationAndParse(extracted, {
         fileName: file.name,
         fileSizeBytes: file.size,
         source: validation.kind,
       });
-      onResumeParsed(profile);
     } catch {
+      onResumeParsed(null);
       setShowManual(true);
       setErrorMsg(t.resume.errorEmptyPdf);
     } finally {
@@ -88,26 +141,30 @@ export function ResumeUploadScreen({
     setErrorMsg(null);
     const sample = SAMPLE_RESUMES[direction];
     setManualText(sample.content);
-    const profile = parseResumeToProfile(sample.content, direction, {
+    void runValidationAndParse(sample.content, {
       fileName: sample.fileName,
       fileSizeBytes: new Blob([sample.content]).size,
       source: 'sample',
     });
-    onResumeParsed(profile);
   };
 
-  const handleAnalyzeManual = () => {
+  const handleAnalyzeManual = async () => {
     setErrorMsg(null);
     if (manualText.trim().length < 30) {
+      onResumeParsed(null);
       setErrorMsg(t.resume.errorEmptyText);
       return;
     }
-    const profile = parseResumeToProfile(manualText, direction, {
-      fileName: 'Manual_Resume_Input.txt',
-      fileSizeBytes: new Blob([manualText]).size,
-      source: 'manual',
-    });
-    onResumeParsed(profile);
+    setIsParsing(true);
+    try {
+      await runValidationAndParse(manualText, {
+        fileName: 'Manual_Resume_Input.txt',
+        fileSizeBytes: new Blob([manualText]).size,
+        source: 'manual',
+      });
+    } finally {
+      setIsParsing(false);
+    }
   };
 
   return (
@@ -238,10 +295,12 @@ export function ResumeUploadScreen({
               <div className="mt-3 flex justify-end">
                 <button
                   type="button"
-                  onClick={handleAnalyzeManual}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#2b73ff] to-[#38bdf8] px-4 py-2 text-xs font-bold text-slate-950 transition hover:brightness-110"
+                  disabled={isParsing}
+                  onClick={() => void handleAnalyzeManual()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#2b73ff] to-[#38bdf8] px-4 py-2 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <span>{t.resume.manualAnalyzeBtn}</span>
+                  {isParsing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{isParsing ? t.resume.analyzingAi : t.resume.manualAnalyzeBtn}</span>
                 </button>
               </div>
             </div>
@@ -254,11 +313,17 @@ export function ResumeUploadScreen({
             <div className="animate-fade-slide-up space-y-4 rounded-2xl border border-sky-200/15 bg-[#081330]/70 p-5 shadow-[0_20px_60px_rgba(2,8,28,0.55),inset_0_1px_0_rgba(186,230,253,0.12)] backdrop-blur-2xl">
               <div className="flex items-start justify-between gap-3 border-b border-sky-200/[0.09] pb-4">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                     <span className="text-sm font-bold text-white">
                       {parsedResume.candidateName}
                     </span>
+                    {parsedResume.aiValidated && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/35 bg-sky-400/15 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        {t.resume.aiVerifiedBadge}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-0.5 font-mono text-[11px] text-sky-200/55">
                     {parsedResume.fileName} • {Math.max(1, Math.round(parsedResume.fileSizeBytes / 1024))} KB
@@ -356,11 +421,21 @@ export function ResumeUploadScreen({
 
               <button
                 type="button"
+                disabled={isGeneratingQuestions}
                 onClick={onStartInterview}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#67e8f9] px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_32px_rgba(45,148,255,0.38)] transition-all hover:brightness-110"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#67e8f9] px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_32px_rgba(45,148,255,0.38)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <span>{t.resume.startInterviewBtn}</span>
-                <ArrowRight className="h-4 w-4" />
+                {isGeneratingQuestions ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>{t.resume.generatingQuestions}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{t.resume.startInterviewBtn}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </div>
           ) : (

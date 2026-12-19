@@ -19,6 +19,7 @@ import type {
 import type { Translations } from '../data/i18n';
 import { PERSONAS } from '../data/presets';
 import { evaluateAnswer } from '../utils/interviewEngine';
+import { evaluateAnswerWithAI } from '../utils/aiClient';
 
 interface InterviewRoomScreenProps {
   lang: Language;
@@ -26,6 +27,7 @@ interface InterviewRoomScreenProps {
   persona: PersonaId;
   resume: ParsedResume;
   questions: InterviewQuestion[];
+  poweredByAi?: boolean;
   onComplete: (evaluations: AnswerEvaluation[], durationSeconds: number) => void;
   onExit: () => void;
 }
@@ -42,6 +44,7 @@ export function InterviewRoomScreen({
   persona,
   resume,
   questions,
+  poweredByAi = false,
   onComplete,
   onExit,
 }: InterviewRoomScreenProps) {
@@ -82,7 +85,7 @@ export function InterviewRoomScreen({
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isEvaluating]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!currentQuestion || wordCount < 4 || isEvaluating || isBuildingReport) return;
 
     const userText = draft.trim();
@@ -98,41 +101,48 @@ export function InterviewRoomScreen({
     setShowHint(false);
     setIsEvaluating(true);
 
-    window.setTimeout(() => {
-      const evaluation = evaluateAnswer(currentQuestion, userText, persona, lang);
-      const nextEvaluations = [...evaluations, evaluation];
-      setEvaluations(nextEvaluations);
+    const aiEvaluation = await evaluateAnswerWithAI(
+      currentQuestion,
+      userText,
+      resume,
+      persona,
+      lang
+    );
 
-      const feedbackMsg: ChatMessage = {
-        id: `ai-fb-${currentIndex}`,
-        sender: 'system',
-        text: evaluation.personaReply,
-        sublabel: `${evaluation.score}/10`,
+    const evaluation =
+      aiEvaluation ?? evaluateAnswer(currentQuestion, userText, persona, lang);
+    const nextEvaluations = [...evaluations, evaluation];
+    setEvaluations(nextEvaluations);
+
+    const feedbackMsg: ChatMessage = {
+      id: `ai-fb-${currentIndex}`,
+      sender: 'system',
+      text: evaluation.personaReply,
+      sublabel: `${evaluation.score}/10`,
+      timestamp: formatTime(elapsedSeconds),
+    };
+
+    const nextIndex = currentIndex + 1;
+    if (nextIndex < questions.length) {
+      const nextQ = questions[nextIndex];
+      const nextQuestionMsg: ChatMessage = {
+        id: `ai-q-${nextIndex}`,
+        sender: 'ai',
+        sublabel: `${nextQ.categoryLabel[lang]} • ${nextQ.personaNote}`,
+        text: nextQ.questionText,
         timestamp: formatTime(elapsedSeconds),
       };
-
-      const nextIndex = currentIndex + 1;
-      if (nextIndex < questions.length) {
-        const nextQ = questions[nextIndex];
-        const nextQuestionMsg: ChatMessage = {
-          id: `ai-q-${nextIndex}`,
-          sender: 'ai',
-          sublabel: `${nextQ.categoryLabel[lang]} • ${nextQ.personaNote}`,
-          text: nextQ.questionText,
-          timestamp: formatTime(elapsedSeconds),
-        };
-        setMessages((prev) => [...prev, feedbackMsg, nextQuestionMsg]);
-        setCurrentIndex(nextIndex);
-        setIsEvaluating(false);
-      } else {
-        setMessages((prev) => [...prev, feedbackMsg]);
-        setIsEvaluating(false);
-        setIsBuildingReport(true);
-        window.setTimeout(() => {
-          onComplete(nextEvaluations, elapsedSeconds);
-        }, 900);
-      }
-    }, 550);
+      setMessages((prev) => [...prev, feedbackMsg, nextQuestionMsg]);
+      setCurrentIndex(nextIndex);
+      setIsEvaluating(false);
+    } else {
+      setMessages((prev) => [...prev, feedbackMsg]);
+      setIsEvaluating(false);
+      setIsBuildingReport(true);
+      window.setTimeout(() => {
+        onComplete(nextEvaluations, elapsedSeconds);
+      }, 900);
+    }
   };
 
   if (isBuildingReport) {
@@ -160,6 +170,12 @@ export function InterviewRoomScreen({
           <div className="text-xs font-bold text-white">
             {t.interview.questionOf} {currentIndex + 1} / {questions.length}
           </div>
+          {poweredByAi && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/35 bg-sky-400/15 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200">
+              <Sparkles className="h-3 w-3" />
+              {t.interview.aiPoweredBadge}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-4">
@@ -261,7 +277,7 @@ export function InterviewRoomScreen({
               onKeyDown={(e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                   e.preventDefault();
-                  handleSubmit();
+                  void handleSubmit();
                 }
               }}
               placeholder={t.interview.inputPlaceholder}
@@ -297,7 +313,7 @@ export function InterviewRoomScreen({
               <button
                 type="button"
                 disabled={wordCount < 4 || isEvaluating}
-                onClick={handleSubmit}
+                onClick={() => void handleSubmit()}
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#67e8f9] px-4 py-2 text-xs font-bold text-slate-950 shadow-[0_8px_20px_rgba(56,189,248,0.28)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <span>{t.interview.sendBtn}</span>

@@ -444,20 +444,42 @@ export function generateInterviewQuestions(
   direction: DirectionId,
   level: DifficultyLevel,
   persona: PersonaId,
-  lang: Language
+  lang: Language,
+  excludeQuestions: string[] = []
 ): InterviewQuestion[] {
   const prefix = getPersonaPrefix(persona, lang);
-  const firstProjectFull = profile.projects[0] ?? profile.skills.slice(0, 3).join(', ');
+  const projectPool =
+    profile.projects.length > 0 ? profile.projects : [profile.skills.slice(0, 3).join(', ')];
+  const randomProjectIdx = Math.floor(Math.random() * projectPool.length);
+  const firstProjectFull = projectPool[randomProjectIdx] ?? profile.skills.slice(0, 3).join(', ');
   const firstProjectLabel = truncateWords(firstProjectFull, 64);
   const firstProjectShort = truncateWords(firstProjectFull, 44);
   const topSkills = profile.skills.slice(0, 4).join(', ');
 
-  // Q1: Intro & Experience Defense
-  const q1Text: Record<Language, string> = {
-    uz: `Assalomu alaykum, ${profile.candidateName}! Rezyumengizni ko‘rib chiqdik (${topSkills}). O‘zingiz va ayniqsa "${firstProjectLabel}" loyihasidagi shaxsiy hissangiz haqida 1 daqiqada qisqacha gapirib bering.`,
-    ru: `Здравствуйте, ${profile.candidateName}! Мы изучили ваше резюме (${topSkills}). Расскажите за 1 минуту о вашем опыте и личном вкладе в проект «${firstProjectLabel}».`,
-    en: `Hello ${profile.candidateName}! We reviewed your resume (${topSkills}). In about a minute, walk us through your experience and your personal ownership in "${firstProjectLabel}".`,
+  // Q1: Intro & Experience Defense (rotate framing variations so repeated runs feel fresh)
+  const q1Variants: Record<Language, string[]> = {
+    uz: [
+      `Assalomu alaykum, ${profile.candidateName}! Rezyumengizni ko‘rib chiqdik (${topSkills}). O‘zingiz va ayniqsa "${firstProjectLabel}" loyihasidagi shaxsiy hissangiz haqida 1 daqiqada qisqacha gapirib bering.`,
+      `Xush kelibsiz, ${profile.candidateName}! "${firstProjectLabel}" loyihangizdagi eng murakkab texnik yoki amaliy muammo nima edi va uni qanday hal qildingiz?`,
+      `Salom, ${profile.candidateName}! Rezyumengizda ${topSkills} ko‘rsatilgan. Agar ertaga yangi loyiha boshlasangiz, "${firstProjectLabel}" tajribasidan qaysi yechimni albatta qayta ishlatar edingiz?`,
+    ],
+    ru: [
+      `Здравствуйте, ${profile.candidateName}! Мы изучили ваше резюме (${topSkills}). Расскажите за 1 минуту о вашем опыте и личном вкладе в проект «${firstProjectLabel}».`,
+      `Добро пожаловать, ${profile.candidateName}! Какая задача в проекте «${firstProjectLabel}» оказалась самой сложной и как именно вы её решили?`,
+      `Привет, ${profile.candidateName}! В резюме указаны ${topSkills}. Какое решение из проекта «${firstProjectLabel}» вы бы точно перенесли в следующий продакшн-сервис?`,
+    ],
+    en: [
+      `Hello ${profile.candidateName}! We reviewed your resume (${topSkills}). In about a minute, walk us through your experience and your personal ownership in "${firstProjectLabel}".`,
+      `Welcome ${profile.candidateName}! What was the toughest challenge you solved on "${firstProjectLabel}", and what measurable result did it produce?`,
+      `Hi ${profile.candidateName}! Given your stack (${topSkills}), what architectural decision from "${firstProjectLabel}" would you definitely repeat—or redesign—next time?`,
+    ],
   };
+  const q1List = q1Variants[lang];
+  const q1Fresh = q1List.filter((q) => !excludeQuestions.includes(q));
+  const q1Chosen = (q1Fresh.length > 0 ? q1Fresh : q1List)[
+    Math.floor(Math.random() * (q1Fresh.length > 0 ? q1Fresh.length : q1List.length))
+  ];
+  const q1Text: Record<Language, string> = { uz: q1Chosen, ru: q1Chosen, en: q1Chosen };
 
   const q1: InterviewQuestion = {
     id: 'q1',
@@ -492,14 +514,16 @@ export function generateInterviewQuestions(
           : '1) Role & core stack.\n2) Personal ownership in the flagship project.\n3) Quantified impact (latency, revenue, or efficiency gain).',
   };
 
-  // Q2–Q4: 3 Deep-Dive Questions matched against detected resume skills
+  // Q2–Q4: 3 Deep-Dive Questions matched against detected resume skills, deprioritizing recently asked ones
   const bank = DEEP_DIVE_BANK[direction];
   const lowerSkills = profile.skills.map((s) => s.toLowerCase());
 
   const sortedBank = [...bank].sort((a, b) => {
+    const aRecent = excludeQuestions.includes(a.question[lang]) ? -5 : 0;
+    const bRecent = excludeQuestions.includes(b.question[lang]) ? -5 : 0;
     const aHits = a.keywords.filter((k) => lowerSkills.includes(k)).length;
     const bHits = b.keywords.filter((k) => lowerSkills.includes(k)).length;
-    return bHits - aHits;
+    return bHits + bRecent + Math.random() * 0.6 - (aHits + aRecent + Math.random() * 0.6);
   });
 
   const deepQuestions: InterviewQuestion[] = sortedBank.slice(0, 3).map((tpl, idx) => ({

@@ -79,6 +79,10 @@ export interface Translations {
     startInterviewBtn: string;
     noResumeHint: string;
     parsingLabel: string;
+    analyzingAi: string;
+    aiVerifiedBadge: string;
+    generatingQuestions: string;
+    errorNotResume: string;
   };
   interview: {
     questionOf: string;
@@ -99,6 +103,7 @@ export interface Translations {
     hintPrefix: string;
     piiMaskedBadge: string;
     skillsHeading: string;
+    aiPoweredBadge: string;
   };
   report: {
     heading: string;
@@ -328,6 +333,10 @@ export const I18N: Record<Language, Translations> = {
       startInterviewBtn: 'Jonli AI Intervyuni boshlash',
       noResumeHint: 'Intervyuni boshlash uchun PDF / DOCX yuklang, matn kiriting yoki namuna rezyume tugmasini bosing.',
       parsingLabel: 'Fayl o‘qilmoqda va tahlil qilinmoqda...',
+      analyzingAi: 'AI rezyumeni tekshirmoqda va tahlil qilmoqda...',
+      aiVerifiedBadge: 'AI tasdiqlangan',
+      generatingQuestions: 'Gemini AI rezyumengiz asosida noyob savollar tuzmoqda...',
+      errorNotResume: 'Yuklangan fayl haqiqiy rezyume emas. Iltimos, tajriba, ko‘nikma va loyihalar yozilgan CV yuklang.',
     },
     interview: {
       questionOf: 'Savol',
@@ -348,6 +357,7 @@ export const I18N: Record<Language, Translations> = {
       hintPrefix: 'Maslahat:',
       piiMaskedBadge: 'PII himoyalangan',
       skillsHeading: 'Ko‘nikmalar',
+      aiPoweredBadge: 'Gemini AI',
     },
     report: {
       heading: 'Yakuniy Intervyu Tahlili va Active Coaching',
@@ -613,6 +623,10 @@ export const I18N: Record<Language, Translations> = {
       startInterviewBtn: 'Начать живое AI-интервью',
       noResumeHint: 'Загрузите PDF / DOCX, вставьте текст или нажмите кнопку демо-резюме.',
       parsingLabel: 'Чтение и анализ файла...',
+      analyzingAi: 'AI проверяет и анализирует резюме...',
+      aiVerifiedBadge: 'Проверено AI',
+      generatingQuestions: 'Gemini AI формирует уникальные вопросы по резюме...',
+      errorNotResume: 'Загруженный файл не является резюме. Пожалуйста, загрузите настоящее CV с опытом, навыками и проектами.',
     },
     interview: {
       questionOf: 'Вопрос',
@@ -633,6 +647,7 @@ export const I18N: Record<Language, Translations> = {
       hintPrefix: 'Подсказка:',
       piiMaskedBadge: 'PII скрыты',
       skillsHeading: 'Навыки',
+      aiPoweredBadge: 'Gemini AI',
     },
     report: {
       heading: 'Итоги интервью и Active Coaching',
@@ -898,6 +913,10 @@ export const I18N: Record<Language, Translations> = {
       startInterviewBtn: 'Start Live AI Interview',
       noResumeHint: 'Upload a PDF / DOCX, paste text, or click the sample resume button to continue.',
       parsingLabel: 'Reading and analyzing file...',
+      analyzingAi: 'AI is validating and analyzing your resume...',
+      aiVerifiedBadge: 'AI Verified',
+      generatingQuestions: 'Gemini AI is crafting unique resume-based questions...',
+      errorNotResume: 'The uploaded file is not a resume. Please upload a real CV containing skills, projects, or work experience.',
     },
     interview: {
       questionOf: 'Question',
@@ -918,6 +937,7 @@ export const I18N: Record<Language, Translations> = {
       hintPrefix: 'Hint:',
       piiMaskedBadge: 'PII Masked',
       skillsHeading: 'Skills',
+      aiPoweredBadge: 'Gemini AI',
     },
     report: {
       heading: 'Final Interview Report & Active Coaching',

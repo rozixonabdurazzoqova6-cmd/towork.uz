@@ -17,6 +17,11 @@ import {
   buildFinalReport,
   generateInterviewQuestions,
 } from './utils/interviewEngine';
+import {
+  generateQuestionsWithAI,
+  getRecentQuestions,
+  rememberQuestions,
+} from './utils/aiClient';
 import { Navbar } from './components/Navbar';
 import { GuestLandingPage } from './components/GuestLandingPage';
 import { LoginScreen } from './components/LoginScreen';
@@ -37,24 +42,47 @@ export function App() {
   const [persona, setPersona] = useState<PersonaId>('techlead');
   const [parsedResume, setParsedResume] = useState<ParsedResume | null>(null);
   const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
+  const [poweredByAi, setPoweredByAi] = useState(false);
+  const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false);
   const [finalReport, setFinalReport] = useState<FinalReport | null>(null);
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
 
   const t = I18N[lang];
 
-  const handleStartInterview = () => {
-    if (!parsedResume) return;
-    const generated = generateInterviewQuestions(
-      parsedResume,
-      direction,
-      difficulty,
-      persona,
-      lang
-    );
-    setQuestions(generated);
-    setFinalReport(null);
-    setStep(3);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleStartInterview = async () => {
+    if (!parsedResume || isGeneratingQuestions) return;
+    setIsGeneratingQuestions(true);
+    try {
+      const recentQuestions = getRecentQuestions();
+      const aiQuestions = await generateQuestionsWithAI(
+        parsedResume,
+        direction,
+        difficulty,
+        persona,
+        lang,
+        recentQuestions
+      );
+
+      const finalQuestions =
+        aiQuestions ??
+        generateInterviewQuestions(
+          parsedResume,
+          direction,
+          difficulty,
+          persona,
+          lang,
+          recentQuestions
+        );
+
+      setPoweredByAi(Boolean(aiQuestions));
+      rememberQuestions(finalQuestions);
+      setQuestions(finalQuestions);
+      setFinalReport(null);
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setIsGeneratingQuestions(false);
+    }
   };
 
   const handleInterviewComplete = (
@@ -217,9 +245,10 @@ export function App() {
           t={t}
           direction={direction}
           parsedResume={parsedResume}
+          isGeneratingQuestions={isGeneratingQuestions}
           onResumeParsed={setParsedResume}
           onBack={() => setStep(1)}
-          onStartInterview={handleStartInterview}
+          onStartInterview={() => void handleStartInterview()}
         />
       )}
 
@@ -230,6 +259,7 @@ export function App() {
           persona={persona}
           resume={parsedResume}
           questions={questions}
+          poweredByAi={poweredByAi}
           onComplete={handleInterviewComplete}
           onExit={() => setStep(2)}
         />

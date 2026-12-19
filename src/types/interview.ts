@@ -14,6 +14,13 @@ export interface PiiMaskStats {
   addresses: number;
 }
 
+export interface ResumeValidationResult {
+  isResume: boolean;
+  confidence: number;
+  documentType: string;
+  reason?: string;
+}
+
 export interface ParsedResume {
   fileName: string;
   fileSizeBytes: number;
@@ -26,6 +33,8 @@ export interface ParsedResume {
   experienceSummary: string;
   source: 'pdf' | 'docx' | 'sample' | 'manual';
   parsedAt: string;
+  aiValidated?: boolean;
+  documentType?: string;
 }
 
 export interface DirectionOption {
