@@ -80,6 +80,34 @@
   animation: cardShake 0.36s ease-in-out both;
 }
 
+@keyframes crystalFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+@keyframes crystalFloatAlt {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(7px) rotate(-2deg);
+  }
+}
+
+.crystal-float-slow {
+  animation: crystalFloatSlow 6.5s ease-in-out infinite;
+}
+
+.crystal-float-alt {
+  animation: crystalFloatAlt 7.5s ease-in-out infinite;
+}
+
 @media print {
   body {
     background: #ffffff !important;

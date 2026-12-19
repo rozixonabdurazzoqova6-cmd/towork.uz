@@ -18,14 +18,19 @@ import {
   generateInterviewQuestions,
 } from './utils/interviewEngine';
 import { Navbar } from './components/Navbar';
+import { GuestLandingPage } from './components/GuestLandingPage';
 import { LoginScreen } from './components/LoginScreen';
 import { LandingSetupScreen } from './components/LandingSetupScreen';
 import { ResumeUploadScreen } from './components/ResumeUploadScreen';
 import { InterviewRoomScreen } from './components/InterviewRoomScreen';
 import { CoachingReportScreen } from './components/CoachingReportScreen';
 
+type AppView = 'landing' | 'login' | 'app';
+
 export function App() {
   const [lang, setLang] = useState<Language>('uz');
+  const [view, setView] = useState<AppView>('landing');
+  const [returnView, setReturnView] = useState<'landing' | 'app'>('landing');
   const [step, setStep] = useState<AppStep>(1);
   const [direction, setDirection] = useState<DirectionId>('backend');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('junior');
@@ -34,7 +39,6 @@ export function App() {
   const [questions, setQuestions] = useState<InterviewQuestion[]>([]);
   const [finalReport, setFinalReport] = useState<FinalReport | null>(null);
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
-  const [showLogin, setShowLogin] = useState(false);
 
   const t = I18N[lang];
 
@@ -78,7 +82,42 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (showLogin) {
+  const handleEnterApp = (preselectedDirection?: DirectionId) => {
+    if (preselectedDirection) {
+      setDirection(preselectedDirection);
+      setParsedResume(null);
+    }
+    setStep(1);
+    setView('app');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenLogin = (from: 'landing' | 'app') => {
+    setReturnView(from);
+    setView('login');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLogout = () => {
+    logout();
+    setUser(null);
+  };
+
+  if (view === 'landing') {
+    return (
+      <GuestLandingPage
+        lang={lang}
+        onChangeLang={setLang}
+        t={t}
+        user={user}
+        onEnterApp={handleEnterApp}
+        onOpenLogin={() => handleOpenLogin('landing')}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  if (view === 'login') {
     return (
       <LoginScreen
         lang={lang}
@@ -86,10 +125,14 @@ export function App() {
         t={t}
         onAuthSuccess={(loggedInUser) => {
           setUser(loggedInUser);
-          setShowLogin(false);
+          setStep(1);
+          setView('app');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        onBack={() => setShowLogin(false)}
+        onBack={() => {
+          setView(returnView);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
     );
   }
@@ -101,16 +144,14 @@ export function App() {
         lang={lang}
         onChangeLang={setLang}
         onNavigateStep={(target) => setStep(target)}
-        canAccessResume={step >= 2}
-        user={user}
-        onOpenLogin={() => {
-          setShowLogin(true);
+        onGoHome={() => {
+          setView('landing');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        onLogout={() => {
-          logout();
-          setUser(null);
-        }}
+        canAccessResume={step >= 2}
+        user={user}
+        onOpenLogin={() => handleOpenLogin('app')}
+        onLogout={handleLogout}
         t={t}
       />
 

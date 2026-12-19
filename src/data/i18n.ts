@@ -170,6 +170,62 @@ export interface Translations {
       invalidCredentials: string;
     };
   };
+  guestLanding: {
+    nav: {
+      about: string;
+      tracks: string;
+      process: string;
+      faq: string;
+      enterApp: string;
+      login: string;
+      logout: string;
+      home: string;
+    };
+    hero: {
+      eyebrow: string;
+      titleLine1: string;
+      titleLine2: string;
+      startBtn: string;
+      loginBtn: string;
+    };
+    stats: {
+      label: string;
+      value: string;
+    }[];
+    benefits: {
+      pill: string;
+      heading: string;
+      subheading: string;
+      cards: {
+        number: string;
+        title: string;
+        desc: string;
+      }[];
+    };
+    tracksSection: {
+      pill: string;
+      heading: string;
+      subheading: string;
+      startTrackBtn: string;
+    };
+    processSection: {
+      heading: string;
+      subheading: string;
+    };
+    faqSection: {
+      heading: string;
+      items: {
+        q: string;
+        a: string;
+      }[];
+    };
+    ctaBanner: {
+      heading: string;
+      subheading: string;
+      startBtn: string;
+      loginBtn: string;
+    };
+  };
 }
 
 export const I18N: Record<Language, Translations> = {
@@ -361,6 +417,97 @@ export const I18N: Record<Language, Translations> = {
         invalidCredentials: 'Email yoki parol noto‘g‘ri. (Demo: demo@towork.uz / demo1234)',
       },
     },
+    guestLanding: {
+      nav: {
+        about: 'Imkoniyatlar',
+        tracks: 'Yo‘nalishlar',
+        process: 'Jarayon',
+        faq: 'FAQ',
+        enterApp: 'Platformaga o‘tish',
+        login: 'Kirish',
+        logout: 'Chiqish',
+        home: 'Bosh sahifa',
+      },
+      hero: {
+        eyebrow: 'ALGORIX AI INTERVIEW COACH • EDTECH / HRTECH',
+        titleLine1: 'towork.uz',
+        titleLine2: 'AI Interview',
+        startBtn: 'Boshlash',
+        loginBtn: 'Kirish',
+      },
+      stats: [
+        { label: 'YO‘NALISHLAR', value: '4 ta soha' },
+        { label: 'INTERVYU FORMATI', value: '5 ta AI savol' },
+        { label: 'AI PERSONALAR', value: '3 xil xarakter' },
+        { label: 'TILLAR', value: 'UZ / RU / EN' },
+      ],
+      benefits: {
+        pill: 'Platforma haqida batafsil',
+        heading: 'Siz uchun nima bor?',
+        subheading:
+          'Rezyumengiz asosida real texnik va HR suhbatlarga tayyorlaning — hayajonni kamaytirib, aniq natijaga erishing.',
+        cards: [
+          {
+            number: '01',
+            title: 'Amaliy Deep-Dive',
+            desc: 'PDF rezyumengiz JSON profilga ajratiladi va AI aynan siz yozgan loyiha hamda texnologiyalar bo‘yicha chuqur savollar beradi.',
+          },
+          {
+            number: '02',
+            title: 'Active Coaching',
+            desc: 'Har bir javobdan keyin shunchaki ball emas, balki HR va Senior muhandis kutgan STAR va texnik asosli Ideal javob beriladi.',
+          },
+          {
+            number: '03',
+            title: '3 xil AI Persona',
+            desc: 'Do‘stona Mentor, Qattiqqo‘l HR yoki Senior Tech Lead bilan mashq qilib, istalgan suhbat muhitiga tayyor bo‘lasiz.',
+          },
+          {
+            number: '04',
+            title: 'PII Xavfsizlik Qatlami',
+            desc: 'Telefon, email va manzillar avtomatik maskalanadi. Rezyume fayli max 5MB va .pdf tekshiruvidan xavfsiz o‘tadi.',
+          },
+        ],
+      },
+      tracksSection: {
+        pill: 'Yo‘nalishni tanlang',
+        heading: 'Yo‘nalishlar',
+        subheading:
+          'O‘z sohangizni tanlab, darhol platforma ichida AI intervyuni sozlash va boshlash mumkin.',
+        startTrackBtn: 'Boshlash →',
+      },
+      processSection: {
+        heading: 'Jarayon qanday ishlaydi?',
+        subheading: 'Rezyume yuklashdan yakuniy coaching hisobotigacha bor-yo‘g‘i 4 ta qadam.',
+      },
+      faqSection: {
+        heading: 'Ko‘p beriladigan savollar',
+        items: [
+          {
+            q: 'Ro‘yxatdan o‘tmasdan sinab ko‘rish mumkinmi?',
+            a: 'Ha. «Boshlash» tugmasini bosib mehmon sifatida to‘g‘ridan-to‘g‘ri intervyu sozlamalari va barcha 4 bosqichni sinab ko‘rishingiz mumkin.',
+          },
+          {
+            q: 'Rezyumedagi shaxsiy ma’lumotlarim xavfsizmi?',
+            a: 'Ha. Tizim telefon raqam, email va manzillarni avtomatik maskalaydi (PII Filter) va matn brauzerning o‘zida qayta ishlanadi.',
+          },
+          {
+            q: 'Oddiy ChatGPT dan nimasi bilan farq qiladi?',
+            a: 'towork.uz rezyumeni tuzilgan JSON profilga ajratib, 5 ta maqsadli savol beradi, 4 mezonli rubrikada baholaydi va STAR asosida Ideal javob tayyorlaydi.',
+          },
+          {
+            q: 'Demo hisob ma’lumotlari qanday?',
+            a: 'Kirish oynasida demo@towork.uz / demo1234 orqali kirishingiz yoki yangi hisob ochishingiz mumkin.',
+          },
+        ],
+      },
+      ctaBanner: {
+        heading: 'Birinchi AI intervyungizga tayyormisiz?',
+        subheading: 'PDF rezyumengizni yuklang va 5 daqiqada kuchli hamda zaif tomonlaringizni bilib oling.',
+        startBtn: 'Hozir boshlash',
+        loginBtn: 'Hisobga kirish',
+      },
+    },
   },
   ru: {
     brandTag: 'AI Interview Coach • MVP v1.0',
@@ -550,6 +697,97 @@ export const I18N: Record<Language, Translations> = {
         invalidCredentials: 'Неверный email или пароль. (Демо: demo@towork.uz / demo1234)',
       },
     },
+    guestLanding: {
+      nav: {
+        about: 'Возможности',
+        tracks: 'Направления',
+        process: 'Процесс',
+        faq: 'FAQ',
+        enterApp: 'Перейти в сервис',
+        login: 'Войти',
+        logout: 'Выйти',
+        home: 'Главная',
+      },
+      hero: {
+        eyebrow: 'ALGORIX AI INTERVIEW COACH • EDTECH / HRTECH',
+        titleLine1: 'towork.uz',
+        titleLine2: 'AI Interview',
+        startBtn: 'Начать',
+        loginBtn: 'Войти',
+      },
+      stats: [
+        { label: 'НАПРАВЛЕНИЯ', value: '4 трека' },
+        { label: 'ФОРМАТ ИНТЕРВЬЮ', value: '5 AI-вопросов' },
+        { label: 'AI ПЕРСОНЫ', value: '3 стиля' },
+        { label: 'ЯЗЫКИ', value: 'UZ / RU / EN' },
+      ],
+      benefits: {
+        pill: 'Подробнее о платформе',
+        heading: 'Что вы получите?',
+        subheading:
+          'Готовьтесь к реальным техническим и HR-собеседованиям по своему резюме — системно и без лишнего стресса.',
+        cards: [
+          {
+            number: '01',
+            title: 'Deep-Dive по резюме',
+            desc: 'PDF-резюме превращается в JSON-профиль, и AI задаёт глубокие вопросы строго по вашим проектам и стеку.',
+          },
+          {
+            number: '02',
+            title: 'Active Coaching',
+            desc: 'После каждого ответа вы получаете не только оценку, но и Идеальный ответ по методу STAR и инженерной логике.',
+          },
+          {
+            number: '03',
+            title: '3 AI-персоны',
+            desc: 'Тренируйтесь с Дружелюбным Ментором, Строгим HR или Senior Tech Lead под любой формат собеседования.',
+          },
+          {
+            number: '04',
+            title: 'Защита PII-данных',
+            desc: 'Телефон, email и адрес автоматически маскируются. Проверка только .pdf и лимит 5 МБ.',
+          },
+        ],
+      },
+      tracksSection: {
+        pill: 'Выберите трек',
+        heading: 'Направления',
+        subheading:
+          'Выберите сферу и сразу перейдите к настройке и запуску живого AI-интервью.',
+        startTrackBtn: 'Начать →',
+      },
+      processSection: {
+        heading: 'Как это работает?',
+        subheading: 'Всего 4 шага от загрузки резюме до детального coaching-отчёта.',
+      },
+      faqSection: {
+        heading: 'Частые вопросы',
+        items: [
+          {
+            q: 'Можно ли попробовать без регистрации?',
+            a: 'Да. Нажмите «Начать», чтобы войти как гость и протестировать все 4 этапа интервью.',
+          },
+          {
+            q: 'Безопасны ли личные данные в резюме?',
+            a: 'Да. PII Filter автоматически скрывает телефон, email и адрес, а обработка происходит в браузере.',
+          },
+          {
+            q: 'Чем это лучше обычного ChatGPT?',
+            a: 'towork.uz структурирует резюме в JSON, ведёт интервью из 5 вопросов, оценивает по 4 критериям и даёт эталонный ответ.',
+          },
+          {
+            q: 'Какие данные для демо-входа?',
+            a: 'На странице входа можно использовать demo@towork.uz / demo1234 или создать новый аккаунт.',
+          },
+        ],
+      },
+      ctaBanner: {
+        heading: 'Готовы к первому AI-интервью?',
+        subheading: 'Загрузите PDF-резюме и за 5 минут узнайте свои сильные стороны и зоны роста.',
+        startBtn: 'Начать сейчас',
+        loginBtn: 'Войти в аккаунт',
+      },
+    },
   },
   en: {
     brandTag: 'AI Interview Coach • MVP v1.0',
@@ -737,6 +975,97 @@ export const I18N: Record<Language, Translations> = {
         passwordTooShort: 'Password must be at least 6 characters.',
         emailExists: 'An account with this email already exists.',
         invalidCredentials: 'Invalid email or password. (Demo: demo@towork.uz / demo1234)',
+      },
+    },
+    guestLanding: {
+      nav: {
+        about: 'Features',
+        tracks: 'Tracks',
+        process: 'Process',
+        faq: 'FAQ',
+        enterApp: 'Open Workspace',
+        login: 'Sign in',
+        logout: 'Sign out',
+        home: 'Home',
+      },
+      hero: {
+        eyebrow: 'ALGORIX AI INTERVIEW COACH • EDTECH / HRTECH',
+        titleLine1: 'towork.uz',
+        titleLine2: 'AI Interview',
+        startBtn: 'Get started',
+        loginBtn: 'Sign in',
+      },
+      stats: [
+        { label: 'TRACKS', value: '4 domains' },
+        { label: 'INTERVIEW', value: '5 AI questions' },
+        { label: 'AI PERSONAS', value: '3 styles' },
+        { label: 'LANGUAGES', value: 'UZ / RU / EN' },
+      ],
+      benefits: {
+        pill: 'Learn more about us',
+        heading: 'What’s in it for you?',
+        subheading:
+          'Practice real technical and HR interviews tailored to your resume — build clarity, confidence, and measurable answers.',
+        cards: [
+          {
+            number: '01',
+            title: 'Deep-Dive Parsing',
+            desc: 'Your PDF resume is structured into JSON so AI probes the exact projects, metrics, and stack you listed.',
+          },
+          {
+            number: '02',
+            title: 'Active Coaching',
+            desc: 'Receive actionable STAR and senior engineering Ideal Answer blueprints instead of generic scores.',
+          },
+          {
+            number: '03',
+            title: '3 AI Personas',
+            desc: 'Switch between Friendly Mentor, Strict HR, and Senior Tech Lead to rehearse every real interview vibe.',
+          },
+          {
+            number: '04',
+            title: 'Privacy & PII Layer',
+            desc: 'Phone numbers, emails, and addresses are auto-masked with strict .pdf and 5 MB validation.',
+          },
+        ],
+      },
+      tracksSection: {
+        pill: 'Pick your track',
+        heading: 'Tracks',
+        subheading:
+          'Choose a direction and jump directly into the interview setup workspace.',
+        startTrackBtn: 'Start →',
+      },
+      processSection: {
+        heading: 'How it works?',
+        subheading: 'Four focused steps from PDF upload to your final coaching report.',
+      },
+      faqSection: {
+        heading: 'Frequently asked questions',
+        items: [
+          {
+            q: 'Can I try it without signing in?',
+            a: 'Yes. Click “Get started” to enter the workspace as a guest and run through all 4 steps immediately.',
+          },
+          {
+            q: 'Is my resume data protected?',
+            a: 'Yes. Our PII filter masks phone numbers, emails, and addresses right inside your browser.',
+          },
+          {
+            q: 'How is this different from ChatGPT?',
+            a: 'towork.uz extracts a structured profile, runs a 5-question rubric-scored session, and generates Ideal Answer blueprints.',
+          },
+          {
+            q: 'What are the demo credentials?',
+            a: 'Use demo@towork.uz / demo1234 on the Sign in screen, or register a new demo account.',
+          },
+        ],
+      },
+      ctaBanner: {
+        heading: 'Ready for your first AI interview?',
+        subheading: 'Upload your PDF resume and uncover strengths and gaps in under 5 minutes.',
+        startBtn: 'Start now',
+        loginBtn: 'Sign in',
       },
     },
   },

@@ -8,6 +8,7 @@ interface NavbarProps {
   lang: Language;
   onChangeLang: (lang: Language) => void;
   onNavigateStep: (step: AppStep) => void;
+  onGoHome: () => void;
   canAccessResume: boolean;
   user: AuthUser | null;
   onOpenLogin: () => void;
@@ -22,6 +23,7 @@ export function Navbar({
   lang,
   onChangeLang,
   onNavigateStep,
+  onGoHome,
   canAccessResume,
   user,
   onOpenLogin,
@@ -40,7 +42,8 @@ export function Navbar({
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <button
           type="button"
-          onClick={() => currentStep !== 3 && onNavigateStep(1)}
+          onClick={() => currentStep !== 3 && onGoHome()}
+          title={t.guestLanding.nav.home}
           className="flex items-center gap-2.5 text-left transition-opacity hover:opacity-90"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
