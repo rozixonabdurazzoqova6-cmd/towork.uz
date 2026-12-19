@@ -29,9 +29,9 @@ export function CoachingReportScreen({
   onRestart,
 }: CoachingReportScreenProps) {
   const toneClasses = {
-    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-    blue: 'border-blue-200 bg-blue-50 text-blue-800',
-    amber: 'border-amber-200 bg-amber-50 text-amber-800',
+    emerald: 'border-emerald-400/35 bg-emerald-400/15 text-emerald-200',
+    blue: 'border-sky-400/35 bg-sky-400/15 text-sky-200',
+    amber: 'border-amber-400/35 bg-amber-400/15 text-amber-200',
   }[report.readinessTone];
 
   const rubricItems = [
@@ -74,28 +74,28 @@ export function CoachingReportScreen({
       {/* Header + Actions */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             {t.report.heading}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">{t.report.subheading}</p>
+          <p className="mt-1 text-sm text-sky-100/65">{t.report.subheading}</p>
         </div>
 
         <div className="no-print flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/15 bg-[#081330]/75 px-3.5 py-2 text-xs font-semibold text-sky-100 transition hover:border-sky-300/35 hover:bg-[#0c1c45]"
           >
-            <Printer className="h-3.5 w-3.5" />
+            <Printer className="h-3.5 w-3.5 text-sky-300" />
             <span>{t.report.printBtn}</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownloadJson}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200/15 bg-[#081330]/75 px-3.5 py-2 text-xs font-semibold text-sky-100 transition hover:border-sky-300/35 hover:bg-[#0c1c45]"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5 text-sky-300" />
             <span>{t.report.downloadJsonBtn}</span>
           </button>
         </div>
@@ -103,45 +103,45 @@ export function CoachingReportScreen({
 
       {/* Top Score & Rubric Summary */}
       <section className="mt-6 grid gap-5 lg:grid-cols-12">
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-sky-200/15 bg-[#081330]/70 p-6 shadow-[0_20px_60px_rgba(2,8,28,0.55),inset_0_1px_0_rgba(186,230,253,0.12)] backdrop-blur-2xl lg:col-span-5">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-sky-200/60">
                 {t.report.overallTitle}
               </span>
-              <Award className="h-5 w-5 text-blue-600" />
+              <Award className="h-5 w-5 text-sky-300" />
             </div>
             <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-5xl font-extrabold tracking-tight text-slate-900">
+              <span className="bg-gradient-to-r from-white via-sky-100 to-sky-300 bg-clip-text text-5xl font-extrabold tracking-tight text-transparent">
                 {report.overallScore}
               </span>
-              <span className="text-lg font-bold text-slate-400">{t.report.outOfTen}</span>
+              <span className="text-lg font-bold text-sky-200/45">{t.report.outOfTen}</span>
             </div>
             <div className={`mt-4 inline-flex rounded-xl border px-3 py-1.5 text-xs font-bold ${toneClasses}`}>
               {report.readinessLabel[lang]}
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
+          <div className="mt-6 flex items-center justify-between border-t border-sky-200/[0.09] pt-4 text-xs text-sky-200/65">
             <span>{resume.candidateName}</span>
-            <span className="font-mono font-semibold">
+            <span className="font-mono font-semibold text-sky-100">
               {t.report.durationLabel}: {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
             </span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-7">
-          <h2 className="text-sm font-bold text-slate-900">{t.report.rubricTitle}</h2>
+        <div className="rounded-2xl border border-sky-200/15 bg-[#081330]/70 p-6 shadow-[0_20px_60px_rgba(2,8,28,0.55),inset_0_1px_0_rgba(186,230,253,0.12)] backdrop-blur-2xl lg:col-span-7">
+          <h2 className="text-sm font-bold text-white">{t.report.rubricTitle}</h2>
           <div className="mt-4 space-y-4">
             {rubricItems.map((item) => (
               <div key={item.label}>
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-700">{item.label}</span>
-                  <span className="font-mono text-slate-900">{item.value} / 10</span>
+                  <span className="text-sky-100/85">{item.label}</span>
+                  <span className="font-mono text-sky-300">{item.value} / 10</span>
                 </div>
-                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-sky-200/10">
                   <div
-                    className="h-full rounded-full bg-blue-600 transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#5df2d6] transition-all duration-500"
                     style={{ width: `${Math.min(100, item.value * 10)}%` }}
                   />
                 </div>
@@ -153,28 +153,28 @@ export function CoachingReportScreen({
 
       {/* Strengths & Improvements */}
       <section className="mt-5 grid gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-emerald-900">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <div className="rounded-2xl border border-emerald-400/25 bg-emerald-400/10 p-5 backdrop-blur-lg">
+          <div className="flex items-center gap-2 text-sm font-bold text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
             <span>{t.report.strengthsTitle}</span>
           </div>
           <ul className="mt-3 space-y-2">
             {report.topStrengths.map((s, i) => (
-              <li key={i} className="text-xs leading-relaxed text-emerald-900/90">
+              <li key={i} className="text-xs leading-relaxed text-emerald-100/85">
                 • {s}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-900">
-            <AlertTriangle className="h-4 w-4 text-amber-600" />
+        <div className="rounded-2xl border border-amber-400/25 bg-amber-400/10 p-5 backdrop-blur-lg">
+          <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
+            <AlertTriangle className="h-4 w-4 text-amber-400" />
             <span>{t.report.improvementsTitle}</span>
           </div>
           <ul className="mt-3 space-y-2">
             {report.improvementPlan.map((m, i) => (
-              <li key={i} className="text-xs leading-relaxed text-amber-900/90">
+              <li key={i} className="text-xs leading-relaxed text-amber-100/85">
                 • {m}
               </li>
             ))}
@@ -184,7 +184,7 @@ export function CoachingReportScreen({
 
       {/* Question-by-Question Active Coaching */}
       <section className="mt-8">
-        <h2 className="text-lg font-bold text-slate-900">{t.report.coachingTitle}</h2>
+        <h2 className="text-lg font-bold text-white">{t.report.coachingTitle}</h2>
         <div className="mt-4 space-y-4">
           {report.questions.map((question, idx) => {
             const evalItem = report.evaluations[idx];
@@ -193,43 +193,43 @@ export function CoachingReportScreen({
             return (
               <article
                 key={question.id}
-                className="print-break-avoid rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="print-break-avoid rounded-2xl border border-sky-200/15 bg-[#081330]/70 p-5 backdrop-blur-xl"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-200/[0.09] pb-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                    <span className="rounded-lg border border-sky-200/15 bg-[#050d24]/80 px-2.5 py-1 text-xs font-bold text-sky-100">
                       {question.categoryLabel[lang]}
                     </span>
-                    <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                    <span className="rounded-lg border border-sky-400/30 bg-sky-400/12 px-2.5 py-1 text-xs font-semibold text-sky-200">
                       {question.targetSkill}
                     </span>
                   </div>
-                  <span className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono text-xs font-bold text-white">
+                  <span className="rounded-lg bg-gradient-to-r from-[#2b73ff] to-[#38bdf8] px-2.5 py-1 font-mono text-xs font-bold text-slate-950">
                     {evalItem.score} / 10
                   </span>
                 </div>
 
-                <h3 className="mt-3 text-sm font-bold leading-relaxed text-slate-900">
+                <h3 className="mt-3 text-sm font-bold leading-relaxed text-white">
                   {question.questionText}
                 </h3>
 
-                <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="mt-3 rounded-xl border border-sky-200/12 bg-[#050d24]/80 p-3.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-sky-200/45">
                     {t.report.yourAnswerLabel}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                  <p className="mt-1 text-xs leading-relaxed text-sky-100/80">
                     {evalItem.userAnswer}
                   </p>
                 </div>
 
                 {evalItem.mistakes.length > 0 && (
-                  <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  <div className="mt-3 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3.5">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
                       {t.report.mistakesLabel}
                     </div>
                     <ul className="mt-1 space-y-1">
                       {evalItem.mistakes.map((mistake, mIdx) => (
-                        <li key={mIdx} className="text-xs text-amber-900">
+                        <li key={mIdx} className="text-xs text-amber-100/90">
                           • {mistake}
                         </li>
                       ))}
@@ -237,12 +237,12 @@ export function CoachingReportScreen({
                   </div>
                 )}
 
-                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                    <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                <div className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
                     <span>{t.report.idealAnswerLabel}</span>
                   </div>
-                  <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-emerald-950">
+                  <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-emerald-100/90">
                     {question.idealAnswer}
                   </p>
                 </div>
@@ -257,15 +257,15 @@ export function CoachingReportScreen({
         <button
           type="button"
           onClick={onChangePersona}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-sky-200/15 bg-[#081330]/75 px-5 py-3 text-xs font-bold text-sky-100 transition hover:border-sky-300/35 hover:bg-[#0c1c45]"
         >
-          <RefreshCw className="h-4 w-4" />
+          <RefreshCw className="h-4 w-4 text-sky-300" />
           <span>{t.report.tryPersonaBtn}</span>
         </button>
         <button
           type="button"
           onClick={onRestart}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#67e8f9] px-5 py-3 text-xs font-bold text-slate-950 shadow-[0_10px_28px_rgba(45,148,255,0.35)] transition hover:brightness-110"
         >
           <RotateCcw className="h-4 w-4" />
           <span>{t.report.restartBtn}</span>

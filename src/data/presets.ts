@@ -133,7 +133,7 @@ export const PERSONAS: PersonaOption[] = [
       ru: 'Рост и обучение',
       en: 'Growth & Confidence',
     },
-    accentClass: 'border-emerald-200 bg-emerald-50/70 text-emerald-700',
+    accentClass: 'border-emerald-400/30 bg-emerald-400/15 text-emerald-300',
   },
   {
     id: 'hr',
@@ -157,7 +157,7 @@ export const PERSONAS: PersonaOption[] = [
       ru: 'STAR и Soft Skills',
       en: 'STAR & Ownership',
     },
-    accentClass: 'border-amber-200 bg-amber-50/70 text-amber-800',
+    accentClass: 'border-amber-400/30 bg-amber-400/15 text-amber-300',
   },
   {
     id: 'techlead',
@@ -181,7 +181,7 @@ export const PERSONAS: PersonaOption[] = [
       ru: 'Deep-Dive и Scale',
       en: 'Deep-Dive & Scale',
     },
-    accentClass: 'border-blue-200 bg-blue-50/70 text-blue-700',
+    accentClass: 'border-sky-400/30 bg-sky-400/15 text-sky-300',
   },
 ];
 

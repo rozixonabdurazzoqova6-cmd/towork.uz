@@ -138,11 +138,11 @@ export function InterviewRoomScreen({
   if (isBuildingReport) {
     return (
       <main className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center px-4 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-600/20">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2b73ff] via-[#38bdf8] to-[#5df2d6] text-slate-950 shadow-[0_12px_36px_rgba(56,189,248,0.4)]">
           <Sparkles className="h-7 w-7 animate-pulse" />
         </div>
-        <h2 className="mt-5 text-xl font-bold text-slate-900">{t.interview.buildingReportTitle}</h2>
-        <p className="mt-2 max-w-md text-sm text-slate-600">{t.interview.buildingReportDesc}</p>
+        <h2 className="mt-5 text-xl font-bold text-white">{t.interview.buildingReportTitle}</h2>
+        <p className="mt-2 max-w-md text-sm text-sky-100/65">{t.interview.buildingReportDesc}</p>
       </main>
     );
   }
@@ -150,35 +150,35 @@ export function InterviewRoomScreen({
   return (
     <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
       {/* Top Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200/15 bg-[#081330]/70 px-4 py-3 backdrop-blur-xl">
         <div className="flex items-center gap-3">
           {activePersona && (
             <span className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${activePersona.accentClass}`}>
               {activePersona.name[lang]}
             </span>
           )}
-          <div className="text-xs font-bold text-slate-800">
+          <div className="text-xs font-bold text-white">
             {t.interview.questionOf} {currentIndex + 1} / {questions.length}
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="hidden w-36 overflow-hidden rounded-full bg-slate-100 sm:block">
+          <div className="hidden w-36 overflow-hidden rounded-full bg-sky-200/10 sm:block">
             <div
-              className="h-2 rounded-full bg-blue-600 transition-all duration-300"
+              className="h-2 rounded-full bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#5df2d6] transition-all duration-300"
               style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
             />
           </div>
 
-          <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-slate-600">
-            <Clock className="h-3.5 w-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-sky-200/80">
+            <Clock className="h-3.5 w-3.5 text-sky-300" />
             <span>{formatTime(elapsedSeconds)}</span>
           </div>
 
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-sky-200/15 bg-[#050d24]/80 px-2.5 py-1 text-xs font-semibold text-sky-100/80 transition hover:border-sky-300/35 hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>{t.interview.exitBtn}</span>
@@ -189,18 +189,18 @@ export function InterviewRoomScreen({
       {/* Main Grid: Chat + Context Sidebar */}
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
         {/* Chat Stream */}
-        <section className="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xs lg:col-span-8">
+        <section className="flex flex-col rounded-2xl border border-sky-200/15 bg-[#081330]/70 shadow-[0_20px_60px_rgba(2,8,28,0.55),inset_0_1px_0_rgba(186,230,253,0.12)] backdrop-blur-2xl lg:col-span-8">
           <div className="max-h-[460px] min-h-[360px] flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
             {messages.map((msg) => {
               if (msg.sender === 'system') {
                 return (
                   <div
                     key={msg.id}
-                    className="animate-fade-slide-up flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-2.5 text-xs text-emerald-900"
+                    className="animate-fade-slide-up flex items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-2.5 text-xs text-emerald-200"
                   >
                     <span>{msg.text}</span>
                     {msg.sublabel && (
-                      <span className="shrink-0 rounded-md bg-white px-2 py-0.5 font-mono font-bold text-emerald-700 border border-emerald-200">
+                      <span className="shrink-0 rounded-md border border-emerald-400/35 bg-[#04141d]/80 px-2 py-0.5 font-mono font-bold text-emerald-300">
                         {msg.sublabel}
                       </span>
                     )}
@@ -217,20 +217,20 @@ export function InterviewRoomScreen({
                   }`}
                 >
                   {msg.sublabel && (
-                    <span className="mb-1 text-[11px] font-semibold text-slate-500">
+                    <span className="mb-1 text-[11px] font-semibold text-sky-200/60">
                       {msg.sublabel}
                     </span>
                   )}
                   <div
                     className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                       isUser
-                        ? 'bg-blue-600 text-white'
-                        : 'border border-slate-200 bg-slate-50 text-slate-800'
+                        ? 'bg-gradient-to-r from-[#2b73ff] to-[#38bdf8] font-medium text-slate-950 shadow-[0_8px_22px_rgba(56,189,248,0.22)]'
+                        : 'border border-sky-200/12 bg-[#050d24]/80 text-sky-50'
                     }`}
                   >
                     {msg.text}
                   </div>
-                  <span className="mt-1 font-mono text-[10px] text-slate-400">
+                  <span className="mt-1 font-mono text-[10px] text-sky-200/40">
                     {msg.timestamp}
                   </span>
                 </div>
@@ -238,8 +238,8 @@ export function InterviewRoomScreen({
             })}
 
             {isEvaluating && (
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                <Sparkles className="h-3.5 w-3.5 animate-spin text-blue-600" />
+              <div className="flex items-center gap-2 text-xs font-medium text-sky-200/75">
+                <Sparkles className="h-3.5 w-3.5 animate-spin text-sky-300" />
                 <span>{t.interview.thinkingText}</span>
               </div>
             )}
@@ -247,10 +247,10 @@ export function InterviewRoomScreen({
           </div>
 
           {/* Composer */}
-          <div className="border-t border-slate-100 p-4">
+          <div className="border-t border-sky-200/[0.09] p-4">
             {showHint && currentQuestion && (
-              <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
-                <strong className="font-bold">Hint:</strong> {currentQuestion.hint}
+              <div className="mb-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2.5 text-xs text-amber-200">
+                <strong className="font-bold text-amber-300">Hint:</strong> {currentQuestion.hint}
               </div>
             )}
 
@@ -265,7 +265,7 @@ export function InterviewRoomScreen({
                 }
               }}
               placeholder={t.interview.inputPlaceholder}
-              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-500 focus:bg-white"
+              className="w-full resize-none rounded-xl border border-sky-200/15 bg-[#050d24]/85 p-3 text-sm text-white placeholder:text-sky-200/35 outline-none transition-colors focus:border-sky-400/70 focus:ring-2 focus:ring-sky-400/20"
             />
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -273,22 +273,22 @@ export function InterviewRoomScreen({
                 <button
                   type="button"
                   onClick={() => setShowHint((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200/15 bg-[#050d24]/75 px-3 py-1.5 text-xs font-semibold text-sky-100/85 hover:border-sky-300/35"
                 >
-                  <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                  <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
                   <span>{t.interview.hintToggle}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => currentQuestion && setDraft(currentQuestion.sampleAnswer)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200/15 bg-[#050d24]/75 px-3 py-1.5 text-xs font-semibold text-sky-100/85 hover:border-sky-300/35"
                 >
-                  <Wand2 className="h-3.5 w-3.5 text-blue-600" />
+                  <Wand2 className="h-3.5 w-3.5 text-sky-300" />
                   <span>{t.interview.demoFillBtn}</span>
                 </button>
 
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-[11px] text-sky-200/45">
                   {wordCount} {t.interview.wordsLabel}
                   {wordCount < 4 ? ` • ${t.interview.minWordsHint}` : ''}
                 </span>
@@ -298,7 +298,7 @@ export function InterviewRoomScreen({
                 type="button"
                 disabled={wordCount < 4 || isEvaluating}
                 onClick={handleSubmit}
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#2b73ff] via-[#38bdf8] to-[#67e8f9] px-4 py-2 text-xs font-bold text-slate-950 shadow-[0_8px_20px_rgba(56,189,248,0.28)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <span>{t.interview.sendBtn}</span>
                 <Send className="h-3.5 w-3.5" />
@@ -309,37 +309,37 @@ export function InterviewRoomScreen({
 
         {/* Context Sidebar */}
         <aside className="space-y-4 lg:col-span-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-sky-200/15 bg-[#081330]/70 p-4 backdrop-blur-xl">
+            <div className="flex items-center justify-between border-b border-sky-200/[0.09] pb-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-sky-200/60">
                 {t.interview.contextTitle}
               </h2>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 PII Masked
               </span>
             </div>
 
             {currentQuestion && (
-              <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/60 p-3">
-                <div className="text-[11px] font-semibold text-blue-700">
+              <div className="mt-3 rounded-xl border border-sky-400/25 bg-sky-400/10 p-3">
+                <div className="text-[11px] font-semibold text-sky-300">
                   {t.interview.targetSkillLabel}
                 </div>
-                <div className="mt-0.5 text-xs font-bold text-slate-900">
+                <div className="mt-0.5 text-xs font-bold text-white">
                   {currentQuestion.targetSkill}
                 </div>
               </div>
             )}
 
             <div className="mt-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-sky-200/45">
                 Skills
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {resume.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                    className="rounded-md border border-sky-200/12 bg-[#050d24]/80 px-2 py-0.5 text-[11px] font-medium text-sky-100/85"
                   >
                     {skill}
                   </span>
@@ -348,14 +348,14 @@ export function InterviewRoomScreen({
             </div>
 
             <div className="mt-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-sky-200/45">
                 {t.interview.detectedProjectsLabel}
               </div>
               <ul className="mt-2 space-y-2">
                 {resume.projects.slice(0, 3).map((proj, idx) => (
                   <li
                     key={idx}
-                    className="rounded-lg bg-slate-50 p-2.5 text-[11px] leading-relaxed text-slate-600"
+                    className="rounded-lg border border-sky-200/[0.08] bg-[#050d24]/70 p-2.5 text-[11px] leading-relaxed text-sky-100/70"
                   >
                     {proj}
                   </li>

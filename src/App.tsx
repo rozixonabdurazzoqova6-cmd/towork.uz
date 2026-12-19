@@ -138,7 +138,31 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div
+      className="relative min-h-screen overflow-x-hidden bg-[#020616] text-white"
+      style={{
+        backgroundImage: 'linear-gradient(180deg, #010412 0%, #030d2b 50%, #010411 100%)',
+      }}
+    >
+      {/* Subtle ambient midnight aurora glow */}
+      <div className="no-print pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className="absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full blur-[90px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(43,115,255,0.08) 52%, transparent 78%)',
+          }}
+        />
+        <div
+          className="absolute -bottom-32 -left-24 h-[440px] w-[480px] rounded-full blur-[100px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(176,126,255,0.14) 0%, rgba(29,78,216,0.1) 50%, transparent 78%)',
+          }}
+        />
+      </div>
+
+      <div className="relative z-10">
       <Navbar
         currentStep={step}
         lang={lang}
@@ -209,6 +233,7 @@ export function App() {
           onRestart={handleRestart}
         />
       )}
+      </div>
     </div>
   );
 }
