@@ -154,6 +154,9 @@ export interface Translations {
     forgotHint: string;
     submitLogin: string;
     submitRegister: string;
+    orDivider: string;
+    quickDemoBtn: string;
+    guestAccessBtn: string;
     successMessage: string;
     noAccountPrompt: string;
     noAccountAction: string;
@@ -342,6 +345,9 @@ export const I18N: Record<Language, Translations> = {
       forgotHint: 'Demo kirish: demo@towork.uz / demo1234',
       submitLogin: 'Kirish',
       submitRegister: 'Ro‘yxatdan o‘tish',
+      orDivider: 'yoki',
+      quickDemoBtn: 'Demo hisob bilan kirish',
+      guestAccessBtn: 'Mehmon sifatida davom etish',
       successMessage: 'Muvaffaqiyatli! Platformaga yo‘naltirilmoqda...',
       noAccountPrompt: 'Hisobingiz yo‘qmi?',
       noAccountAction: 'Ro‘yxatdan o‘tish',
@@ -528,6 +534,9 @@ export const I18N: Record<Language, Translations> = {
       forgotHint: 'Демо-вход: demo@towork.uz / demo1234',
       submitLogin: 'Войти',
       submitRegister: 'Создать аккаунт',
+      orDivider: 'или',
+      quickDemoBtn: 'Войти через Демо-аккаунт',
+      guestAccessBtn: 'Продолжить как гость',
       successMessage: 'Успешно! Возвращаемся на платформу...',
       noAccountPrompt: 'Впервые в towork.uz?',
       noAccountAction: 'Регистрация',
@@ -714,6 +723,9 @@ export const I18N: Record<Language, Translations> = {
       forgotHint: 'Demo account: demo@towork.uz / demo1234',
       submitLogin: 'Sign in',
       submitRegister: 'Create account',
+      orDivider: 'or',
+      quickDemoBtn: 'Sign in with Demo Account',
+      guestAccessBtn: 'Continue as Guest',
       successMessage: 'Success! Redirecting to workspace...',
       noAccountPrompt: 'New to towork.uz?',
       noAccountAction: 'Create an account',
