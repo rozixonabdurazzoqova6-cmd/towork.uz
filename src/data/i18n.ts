@@ -83,6 +83,8 @@ export interface Translations {
     aiVerifiedBadge: string;
     generatingQuestions: string;
     errorNotResume: string;
+    warningNotResumeTitle: string;
+    warningChecklist: string;
   };
   interview: {
     questionOf: string;
@@ -337,6 +339,8 @@ export const I18N: Record<Language, Translations> = {
       aiVerifiedBadge: 'AI tasdiqlangan',
       generatingQuestions: 'Gemini AI rezyumengiz asosida noyob savollar tuzmoqda...',
       errorNotResume: 'Yuklangan fayl haqiqiy rezyume emas. Iltimos, tajriba, ko‘nikma va loyihalar yozilgan CV yuklang.',
+      warningNotResumeTitle: 'Diqqat! Yuklangan fayl rezyume emas',
+      warningChecklist: 'Haqiqiy rezyumeda ism-familiya, ko‘nikmalar (Skills), loyihalar yoki ish tajribasi bo‘lishi kerak.',
     },
     interview: {
       questionOf: 'Savol',
@@ -627,6 +631,8 @@ export const I18N: Record<Language, Translations> = {
       aiVerifiedBadge: 'Проверено AI',
       generatingQuestions: 'Gemini AI формирует уникальные вопросы по резюме...',
       errorNotResume: 'Загруженный файл не является резюме. Пожалуйста, загрузите настоящее CV с опытом, навыками и проектами.',
+      warningNotResumeTitle: 'Внимание! Загруженный файл не является резюме',
+      warningChecklist: 'В настоящем резюме должны быть указаны имя, навыки (Skills), проекты или опыт работы.',
     },
     interview: {
       questionOf: 'Вопрос',
@@ -917,6 +923,8 @@ export const I18N: Record<Language, Translations> = {
       aiVerifiedBadge: 'AI Verified',
       generatingQuestions: 'Gemini AI is crafting unique resume-based questions...',
       errorNotResume: 'The uploaded file is not a resume. Please upload a real CV containing skills, projects, or work experience.',
+      warningNotResumeTitle: 'Warning! Uploaded file is not a resume',
+      warningChecklist: 'A real resume should include your name, skills, projects, or work experience.',
     },
     interview: {
       questionOf: 'Question',

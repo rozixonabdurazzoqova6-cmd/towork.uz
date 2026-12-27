@@ -71,18 +71,22 @@ export function validateResumeFile(
   return { valid: true, kind };
 }
 
-export async function extractTextFromPdfFile(file: File): Promise<string> {
-  const [pdfjsLib, workerModule] = await Promise.all([
-    import('pdfjs-dist'),
-    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-  ]);
+interface PdfJsLikeModule {
+  GlobalWorkerOptions: { workerSrc: string };
+  getDocument: (params: Record<string, unknown>) => {
+    promise: Promise<{
+      numPages: number;
+      getPage: (pageNum: number) => Promise<{
+        getTextContent: () => Promise<{ items: unknown[] }>;
+      }>;
+      destroy?: () => Promise<void>;
+    }>;
+  };
+}
 
-  pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
-
-  const data = new Uint8Array(await file.arrayBuffer());
-  const loadingTask = pdfjsLib.getDocument({ data });
-  const pdf = await loadingTask.promise;
-
+async function readPdfDocumentLines(
+  pdf: Awaited<ReturnType<PdfJsLikeModule['getDocument']>['promise']>
+): Promise<string> {
   const pageCount = Math.min(pdf.numPages, MAX_PDF_PAGES);
   const lines: string[] = [];
 
@@ -94,7 +98,7 @@ export async function extractTextFromPdfFile(file: File): Promise<string> {
     let lastY: number | null = null;
 
     for (const rawItem of textContent.items) {
-      if (!('str' in rawItem)) continue;
+      if (!rawItem || typeof rawItem !== 'object' || !('str' in rawItem)) continue;
       const item = rawItem as { str: string; hasEOL?: boolean; transform?: number[] };
       const text = item.str;
       const y = Array.isArray(item.transform) ? item.transform[5] : null;
@@ -131,6 +135,60 @@ export async function extractTextFromPdfFile(file: File): Promise<string> {
   return lines.join('\n').trim();
 }
 
+export async function extractTextFromPdfFile(file: File): Promise<string> {
+  const [pdfjsRaw, workerModule] = await Promise.all([
+    import('pdfjs-dist/legacy/build/pdf.mjs'),
+    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
+  ]);
+  const pdfjsLib = pdfjsRaw as unknown as PdfJsLikeModule;
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
+
+  const rawBytes = new Uint8Array(await file.arrayBuffer());
+  let pdf: Awaited<ReturnType<PdfJsLikeModule['getDocument']>['promise']>;
+
+  try {
+    pdf = await pdfjsLib.getDocument({
+      data: rawBytes.slice(),
+      useSystemFonts: true,
+    }).promise;
+  } catch (workerErr) {
+    console.warn('[ToWork Parser] PDF worker load failed, retrying without worker:', workerErr);
+    pdf = await pdfjsLib.getDocument({
+      data: rawBytes.slice(),
+      useSystemFonts: true,
+      disableWorker: true,
+    }).promise;
+  }
+
+  try {
+    return await readPdfDocumentLines(pdf);
+  } finally {
+    await pdf.destroy?.().catch(() => undefined);
+  }
+}
+
+function collectParagraphText(node: Node): string {
+  let out = '';
+  for (let i = 0; i < node.childNodes.length; i += 1) {
+    const child = node.childNodes[i];
+    if (child.nodeType !== 1) continue;
+    const el = child as Element;
+    const localName = el.localName || el.nodeName.split(':').pop() || '';
+    if (localName === 'p') continue;
+    if (localName === 't') {
+      out += el.textContent ?? '';
+    } else if (localName === 'br' || localName === 'cr') {
+      out += '\n';
+    } else if (localName === 'tab') {
+      out += ' ';
+    } else {
+      out += collectParagraphText(el);
+    }
+  }
+  return out;
+}
+
 function extractParagraphsFromDocxXml(xmlString: string): string[] {
   const parser = new DOMParser();
   const doc = parser.parseFromString(xmlString, 'application/xml');
@@ -142,15 +200,13 @@ function extractParagraphsFromDocxXml(xmlString: string): string[] {
   const results: string[] = [];
 
   for (let i = 0; i < paragraphs.length; i += 1) {
-    const p = paragraphs[i];
-    const textNodes = p.getElementsByTagNameNS('*', 't');
-    let line = '';
-    for (let j = 0; j < textNodes.length; j += 1) {
-      line += textNodes[j].textContent ?? '';
-    }
-    const trimmed = line.replace(/\s+/g, ' ').trim();
-    if (trimmed) {
-      results.push(trimmed);
+    const rawLine = collectParagraphText(paragraphs[i]);
+    const subLines = rawLine.split(/\r?\n/);
+    for (const sub of subLines) {
+      const trimmed = sub.replace(/\s+/g, ' ').trim();
+      if (trimmed) {
+        results.push(trimmed);
+      }
     }
   }
 
@@ -158,15 +214,23 @@ function extractParagraphsFromDocxXml(xmlString: string): string[] {
 }
 
 export async function extractTextFromDocxFile(file: File): Promise<string> {
-  const { default: JSZip } = await import('jszip');
+  const jszipMod = await import('jszip');
+  const JSZip =
+    (jszipMod as unknown as { default?: typeof jszipMod }).default ?? jszipMod;
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
 
   const lines: string[] = [];
 
-  const headerFile = zip.file('word/header1.xml');
-  if (headerFile) {
-    const headerXml = await headerFile.async('text');
-    lines.push(...extractParagraphsFromDocxXml(headerXml));
+  const headerPaths = Object.keys(zip.files)
+    .filter((name) => /^word\/header\d*\.xml$/i.test(name) && !zip.files[name].dir)
+    .sort();
+
+  for (const path of headerPaths) {
+    const headerFile = zip.file(path);
+    if (headerFile) {
+      const headerXml = await headerFile.async('text');
+      lines.push(...extractParagraphsFromDocxXml(headerXml));
+    }
   }
 
   const docFile = zip.file('word/document.xml');
@@ -399,13 +463,142 @@ export function validateResumeContentLocal(
     };
   }
 
+  // Non-resume essays, referats, theses, lecture notes
+  const essayHits = [
+    'referat',
+    'mustaqil ish',
+    'kurs ishi',
+    'bitiruv malakaviy',
+    'diplom ishi',
+    'foydalanilgan adabiyotlar',
+    'mundarija',
+    "ma'ruza",
+    'реферат',
+    'курсовая работа',
+    'дипломная работа',
+    'список литературы',
+    'оглавление',
+    'введение',
+    'заключение',
+    'bibliography',
+    'table of contents',
+    'chapter 1',
+    'literature review',
+    'references:',
+  ].filter((phrase) => normalized.includes(phrase));
+
+  const hasUzEssayStructure =
+    /(^|[^a-z\u0400-\u04ff])kirish([^a-z\u0400-\u04ff]|$)/i.test(normalized) &&
+    /(^|[^a-z\u0400-\u04ff])xulosa([^a-z\u0400-\u04ff]|$)/i.test(normalized);
+  const hasRuEssayStructure =
+    normalized.includes('введение') && normalized.includes('заключение');
+
+  if (
+    essayHits.length >= 2 ||
+    (hasUzEssayStructure && essayHits.length >= 1) ||
+    hasRuEssayStructure
+  ) {
+    const docType =
+      lang === 'ru'
+        ? 'Реферат / курсовая / учебная статья'
+        : lang === 'en'
+          ? 'Essay / thesis / lecture notes'
+          : 'Referat / mustaqil ish / ma’ruza matni';
+    return {
+      isResume: false,
+      confidence: 0.94,
+      documentType: docType,
+      reason: formatRejectReason(docType, lang),
+    };
+  }
+
+  // Non-resume project plans, technical specs, pitch decks
+  const specHits = [
+    'strategik va texnik reja',
+    'texnik topshiriq',
+    'sprint kickoff',
+    'pitch deck',
+    'loyiha rejasi',
+    'bajarilish bosqichlari',
+    'mvp arxitekturasi',
+    'техническое задание',
+    'план проекта',
+    'дорожная карта',
+    'project charter',
+    'product requirements document',
+    'technical specification',
+  ].filter((phrase) => normalized.includes(phrase));
+
+  if (
+    specHits.length >= 2 ||
+    normalized.includes('strategik va texnik reja') ||
+    normalized.includes('техническое задание')
+  ) {
+    const docType =
+      lang === 'ru'
+        ? 'Техническое задание / план проекта / презентация'
+        : lang === 'en'
+          ? 'Project plan / technical specification / pitch deck'
+          : 'Loyiha rejasi / texnik topshiriq / taqdimot';
+    return {
+      isResume: false,
+      confidence: 0.93,
+      documentType: docType,
+      reason: formatRejectReason(docType, lang),
+    };
+  }
+
+  // Non-resume official letters, statements, applications
+  const letterHits = [
+    'ariza',
+    'tushuntirish xati',
+    "ma'lumotnoma",
+    'buyruq',
+    'ishonchnoma',
+    'tilxat',
+    'bayonnoma',
+    'справка',
+    'заявление',
+    'приказ',
+    'доверенность',
+    'протокол',
+    'bank statement',
+    'account statement',
+    'passport',
+    'pasport',
+  ].filter((phrase) => normalized.includes(phrase));
+
+  const hasStrongOfficialPhrase = [
+    'tushuntirish xati',
+    'bank statement',
+    'account statement',
+    'ishonchnoma',
+    'доверенность',
+    'приказ №',
+  ].some((phrase) => normalized.includes(phrase));
+
+  if (letterHits.length >= 2 || hasStrongOfficialPhrase) {
+    const docType =
+      lang === 'ru'
+        ? 'Официальное письмо / справка / заявление'
+        : lang === 'en'
+          ? 'Official letter / statement / application'
+          : 'Rasmiy xat / ariza / ma’lumotnoma';
+    return {
+      isResume: false,
+      confidence: 0.92,
+      documentType: docType,
+      reason: formatRejectReason(docType, lang),
+    };
+  }
+
   // Positive resume signal checks
   const sectionSignals = [
     'experience', 'work history', 'employment', 'tajriba', 'ish tajriba', 'опыт работы', 'опыт',
     'skills', 'tech stack', 'technologies', "ko'nikma", 'texnologiya', 'навыки', 'стек',
     'projects', 'portfolio', 'loyiha', 'проект', 'портфолио',
     'education', "ta'lim", 'образование',
-    'summary', 'about me', 'profile', 'objective', 'o‘zim haqimda', 'о себе',
+    'summary', 'about me', 'profile', 'objective', "o'zim haqimda", 'о себе',
     'resume', 'curriculum vitae', 'rezyume', 'резюме', 'cv',
     'achievements', 'yutuq', 'достижения', 'certificates', 'sertifikat', 'сертификаты',
     'github', 'linkedin',
@@ -415,11 +608,13 @@ export function validateResumeContentLocal(
     new RegExp(`(^|[^a-z\u0400-\u04ff])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z\u0400-\u04ff]|$)`, 'i').test(normalized)
   );
   const detectedSkills = findDetectedSkills(rawText);
+  const hasContactInfo =
+    /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(rawText) ||
+    /(?:\+998|\+\d{1,3}[\s.-]?\d{2,3}|\b(?:90|91|93|94|95|97|98|99|33|50|71|77|88)[\s.-]?\d{3})/.test(rawText);
 
   const hasEnoughSignals =
     sectionHits.length >= 2 ||
-    detectedSkills.length >= 2 ||
-    (sectionHits.length >= 1 && detectedSkills.length >= 1);
+    (detectedSkills.length >= 2 && (sectionHits.length >= 1 || hasContactInfo));
 
   if (!hasEnoughSignals) {
     const docType =

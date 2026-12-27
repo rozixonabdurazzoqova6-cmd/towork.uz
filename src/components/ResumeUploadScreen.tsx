@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -49,6 +50,7 @@ export function ResumeUploadScreen({
   const [isDragging, setIsDragging] = useState(false);
   const [isParsing, setIsParsing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [warningDocType, setWarningDocType] = useState<string | null>(null);
   const [showManual, setShowManual] = useState(false);
   const [manualText, setManualText] = useState(parsedResume?.rawText ?? '');
   const [showJson, setShowJson] = useState(false);
@@ -59,11 +61,15 @@ export function ResumeUploadScreen({
     rawText: string,
     meta: { fileName: string; fileSizeBytes: number; source: 'pdf' | 'docx' | 'sample' | 'manual' }
   ) => {
+    setWarningDocType(null);
+    setErrorMsg(null);
+
     // Skip strict rejection only for built-in sample resumes
     if (meta.source !== 'sample') {
       const localCheck = validateResumeContentLocal(rawText, lang);
       if (!localCheck.isResume) {
         onResumeParsed(null);
+        setWarningDocType(localCheck.documentType);
         setErrorMsg(localCheck.reason || t.resume.errorNotResume);
         return;
       }
@@ -75,6 +81,7 @@ export function ResumeUploadScreen({
       if (aiAnalysis) {
         if (!aiAnalysis.isResume || aiAnalysis.confidence < 0.65) {
           onResumeParsed(null);
+          setWarningDocType(aiAnalysis.documentType || t.resume.warningNotResumeTitle);
           setErrorMsg(aiAnalysis.rejectionReason || t.resume.errorNotResume);
           return;
         }
@@ -103,6 +110,7 @@ export function ResumeUploadScreen({
 
   const handleFile = async (file: File) => {
     setErrorMsg(null);
+    setWarningDocType(null);
     const validation = validateResumeFile(file);
     if (!validation.valid || !validation.kind) {
       onResumeParsed(null);
@@ -128,7 +136,8 @@ export function ResumeUploadScreen({
         fileSizeBytes: file.size,
         source: validation.kind,
       });
-    } catch {
+    } catch (err) {
+      console.warn('[ToWork Parser]', err);
       onResumeParsed(null);
       setShowManual(true);
       setErrorMsg(t.resume.errorEmptyPdf);
@@ -139,6 +148,7 @@ export function ResumeUploadScreen({
 
   const handleLoadSample = () => {
     setErrorMsg(null);
+    setWarningDocType(null);
     const sample = SAMPLE_RESUMES[direction];
     setManualText(sample.content);
     void runValidationAndParse(sample.content, {
@@ -150,6 +160,7 @@ export function ResumeUploadScreen({
 
   const handleAnalyzeManual = async () => {
     setErrorMsg(null);
+    setWarningDocType(null);
     if (manualText.trim().length < 30) {
       onResumeParsed(null);
       setErrorMsg(t.resume.errorEmptyText);
@@ -276,12 +287,38 @@ export function ResumeUploadScreen({
             </button>
           </div>
 
-          {errorMsg && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/15 p-3.5 text-xs font-medium text-rose-200">
+          {errorMsg && warningDocType ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-amber-400/45 bg-amber-500/15 p-4 text-xs text-amber-100 shadow-[0_8px_24px_rgba(245,158,11,0.12)]"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-amber-200">
+                      {t.resume.warningNotResumeTitle}
+                    </span>
+                    <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-semibold text-amber-100">
+                      {warningDocType}
+                    </span>
+                  </div>
+                  <p className="leading-relaxed text-amber-50/90">{errorMsg}</p>
+                  <p className="rounded-lg border border-amber-300/20 bg-amber-950/35 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-200/85">
+                    {t.resume.warningChecklist}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : errorMsg ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/15 p-3.5 text-xs font-medium text-rose-200"
+            >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
               <span>{errorMsg}</span>
             </div>
-          )}
+          ) : null}
 
           {showManual && (
             <div className="rounded-2xl border border-sky-200/15 bg-[#081330]/70 p-4 backdrop-blur-xl">
