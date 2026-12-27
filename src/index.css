@@ -3,6 +3,13 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-tw-bg: #050B1C;
+  --color-tw-surface: #0B1530;
+  --color-tw-blue: #3185FF;
+  --color-tw-cyan: #35D5E8;
+  --color-tw-purple: #8768FF;
+  --color-tw-text: #F5F7FF;
+  --color-tw-muted: #9BAAC5;
 }
 
 @layer base {

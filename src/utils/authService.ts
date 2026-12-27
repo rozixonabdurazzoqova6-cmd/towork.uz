@@ -1,7 +1,7 @@
-import type { AuthResult, AuthUser } from '../types/auth';
+import type { AuthResult, AuthUser, UserRole } from '../types/auth';
 
-const USERS_STORAGE_KEY = 'towork_auth_users_v1';
-const SESSION_STORAGE_KEY = 'towork_auth_session_v1';
+const USERS_STORAGE_KEY = 'towork_auth_users_v2';
+const SESSION_STORAGE_KEY = 'towork_auth_session_v2';
 
 interface StoredUser extends AuthUser {
   passwordHash: string;
@@ -21,13 +21,49 @@ function hashDemoPassword(password: string): string {
 function createSeedUsers(): StoredUser[] {
   return [
     {
+      id: 'demo-hr-1',
+      fullName: 'Dilshoda Karimova',
+      email: 'hr@towork.uz',
+      role: 'company_admin',
+      companyId: 'comp-algorix',
+      companyName: 'Algorix Digital LLC',
+      passwordHash: hashDemoPassword('demo1234'),
+      createdAt: '2026-01-05T09:00:00.000Z',
+    },
+    {
       id: 'demo-user-1',
-      fullName: 'Demo User',
+      fullName: 'Demo HR User',
       email: 'demo@towork.uz',
+      role: 'company_admin',
+      companyId: 'comp-algorix',
+      companyName: 'Algorix Digital LLC',
       passwordHash: hashDemoPassword('demo1234'),
       createdAt: '2026-01-01T00:00:00.000Z',
     },
+    {
+      id: 'demo-admin-1',
+      fullName: 'Azizbek Super Admin',
+      email: 'admin@towork.uz',
+      role: 'super_admin',
+      passwordHash: hashDemoPassword('admin1234'),
+      createdAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'demo-cand-1',
+      fullName: 'Jasur Karimov',
+      email: 'candidate@towork.uz',
+      role: 'candidate',
+      passwordHash: hashDemoPassword('demo1234'),
+      createdAt: '2026-01-10T12:00:00.000Z',
+    },
   ];
+}
+
+function normalizeUserRole(value: unknown): UserRole {
+  if (value === 'super_admin' || value === 'company_admin' || value === 'candidate') {
+    return value;
+  }
+  return 'company_admin';
 }
 
 function readStoredUsers(): StoredUser[] {
@@ -44,7 +80,20 @@ function readStoredUsers(): StoredUser[] {
       window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(seeded));
       return seeded;
     }
-    return parsed as StoredUser[];
+    // Ensure required role seed accounts always exist for demo access
+    const existing = parsed as StoredUser[];
+    const seeds = createSeedUsers();
+    let changed = false;
+    for (const s of seeds) {
+      if (!existing.some((u) => u.email.toLowerCase() === s.email.toLowerCase())) {
+        existing.push(s);
+        changed = true;
+      }
+    }
+    if (changed) {
+      window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(existing));
+    }
+    return existing;
   } catch {
     return createSeedUsers();
   }
@@ -63,6 +112,9 @@ function toPublicUser(stored: StoredUser): AuthUser {
     id: stored.id,
     fullName: stored.fullName,
     email: stored.email,
+    role: normalizeUserRole(stored.role),
+    companyId: stored.companyId,
+    companyName: stored.companyName,
     createdAt: stored.createdAt,
   };
 }
@@ -90,6 +142,9 @@ export function getCurrentUser(): AuthUser | null {
         id: parsed.id,
         fullName: parsed.fullName,
         email: parsed.email,
+        role: normalizeUserRole(parsed.role),
+        companyId: typeof parsed.companyId === 'string' ? parsed.companyId : undefined,
+        companyName: typeof parsed.companyName === 'string' ? parsed.companyName : undefined,
         createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : '',
       };
     }
@@ -126,7 +181,9 @@ export function login(email: string, password: string): AuthResult {
 export function register(
   fullName: string,
   email: string,
-  password: string
+  password: string,
+  role: UserRole = 'company_admin',
+  companyName?: string
 ): AuthResult {
   const trimmedName = fullName.trim();
   if (trimmedName.length < 2) {
@@ -147,13 +204,24 @@ export function register(
     return { ok: false, errorKey: 'emailExists' };
   }
 
+  const id =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `user-${Date.now()}`;
+
+  const safeRole: UserRole = role === 'super_admin' ? 'company_admin' : role;
+  const resolvedCompanyName =
+    safeRole === 'company_admin'
+      ? companyName?.trim() || `${trimmedName} Company`
+      : undefined;
+
   const newStoredUser: StoredUser = {
-    id:
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : `user-${Date.now()}`,
+    id,
     fullName: trimmedName,
     email: normalizedEmail,
+    role: safeRole,
+    companyId: safeRole === 'company_admin' ? 'comp-algorix' : undefined,
+    companyName: resolvedCompanyName,
     passwordHash: hashDemoPassword(password),
     createdAt: new Date().toISOString(),
   };
