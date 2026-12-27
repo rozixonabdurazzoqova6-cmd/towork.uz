@@ -505,7 +505,7 @@ export const I18N: Record<Language, Translations> = {
         items: [
           {
             q: 'Ro‘yxatdan o‘tmasdan sinab ko‘rish mumkinmi?',
-            a: 'Ha. «Boshlash» tugmasini bosib mehmon sifatida to‘g‘ridan-to‘g‘ri intervyu sozlamalari va barcha 4 bosqichni sinab ko‘rishingiz mumkin.',
+            a: '«Boshlash» tugmasini bosganingizda Kirish / Ro‘yxatdan o‘tish oynasi ochiladi. U yerda yangi hisob ochishingiz yoki tayyor Demo hisob (1 klik) orqali kirishingiz mumkin.',
           },
           {
             q: 'Rezyumedagi shaxsiy ma’lumotlarim xavfsizmi?',
@@ -795,7 +795,7 @@ export const I18N: Record<Language, Translations> = {
         items: [
           {
             q: 'Можно ли попробовать без регистрации?',
-            a: 'Да. Нажмите «Начать», чтобы войти как гость и протестировать все 4 этапа интервью.',
+            a: 'При нажатии «Начать» откроется окно входа и регистрации. Вы можете создать аккаунт или войти в 1 клик через готовый Демо-аккаунт.',
           },
           {
             q: 'Безопасны ли личные данные в резюме?',
@@ -1085,7 +1085,7 @@ export const I18N: Record<Language, Translations> = {
         items: [
           {
             q: 'Can I try it without signing in?',
-            a: 'Yes. Click “Get started” to enter the workspace as a guest and run through all 4 steps immediately.',
+            a: 'Clicking “Get started” opens the Sign in / Sign up screen, where you can register or use the 1-click Demo account to access the workspace.',
           },
           {
             q: 'Is my resume data protected?',

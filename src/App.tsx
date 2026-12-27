@@ -116,7 +116,7 @@ export function App() {
     }
   };
 
-  const handleEnterApp = (preselectedDirection?: DirectionId) => {
+  const enterWorkspace = (preselectedDirection?: DirectionId) => {
     if (preselectedDirection) {
       setDirection(preselectedDirection);
       setParsedResume(null);
@@ -125,6 +125,18 @@ export function App() {
     setStep(1);
     setView('app');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleEnterApp = (preselectedDirection?: DirectionId) => {
+    if (preselectedDirection) {
+      setDirection(preselectedDirection);
+      setParsedResume(null);
+    }
+    if (!user) {
+      handleOpenLogin('landing');
+      return;
+    }
+    enterWorkspace();
   };
 
   const handleOpenLogin = (from: 'landing' | 'app') => {
@@ -137,6 +149,12 @@ export function App() {
   const handleLogout = () => {
     logout();
     setUser(null);
+    if (view === 'app') {
+      clearUrlHash();
+      setStep(1);
+      setView('landing');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   if (view === 'landing') {
@@ -166,7 +184,7 @@ export function App() {
           setView('app');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        onContinueAsGuest={() => handleEnterApp()}
+        onContinueAsGuest={() => enterWorkspace()}
         onBack={() => {
           clearUrlHash();
           setView(returnView);

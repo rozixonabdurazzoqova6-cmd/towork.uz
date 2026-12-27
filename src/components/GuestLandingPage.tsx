@@ -386,16 +386,6 @@ export function GuestLandingPage({
               <span>{g.hero.startBtn}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
-
-            {!user && (
-              <button
-                type="button"
-                onClick={onOpenLogin}
-                className="rounded-full border border-sky-200/20 bg-[#091536]/65 px-7 py-3 text-xs font-semibold text-white backdrop-blur-xl transition hover:border-sky-400/50 hover:bg-[#0f2252]/75"
-              >
-                {g.hero.loginBtn}
-              </button>
-            )}
           </div>
         </section>
 
@@ -612,15 +602,6 @@ export function GuestLandingPage({
                 <span>{g.ctaBanner.startBtn}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
-              {!user && (
-                <button
-                  type="button"
-                  onClick={onOpenLogin}
-                  className="rounded-full border border-sky-200/20 bg-[#07112b]/65 px-7 py-3 text-xs font-semibold text-white transition hover:border-sky-400/50 hover:bg-[#0f2252]/75"
-                >
-                  {g.ctaBanner.loginBtn}
-                </button>
-              )}
             </div>
           </div>
         </div>
