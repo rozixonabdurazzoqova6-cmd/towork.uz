@@ -1,4 +1,5 @@
 import type { DifficultyLevel, DirectionId, Language } from '../types/interview';
+import type { AgentInterviewSession, VacancyInterviewConfig } from '../types/agent';
 import type {
   AssessmentTask,
   AuditLogEntry,
@@ -12,6 +13,20 @@ import type {
   Vacancy,
   VacancyStatus,
 } from '../types/platform';
+
+function makeDefaultInterviewConfig(
+  level: DifficultyLevel,
+  language: Language,
+  skills: string[]
+): VacancyInterviewConfig {
+  return {
+    durationMinutes: 8,
+    maxQuestions: 6,
+    difficulty: level,
+    language,
+    focusCompetencies: skills.slice(0, 5),
+  };
+}
 
 const PLATFORM_STORAGE_KEY = 'towork_b2b_store_v1';
 
@@ -328,7 +343,50 @@ function makeSeedState(): PlatformState {
       rubric: DEFAULT_RUBRIC,
       tasks: generateStarterTasks('Senior Product UI/UX Designer', 'ui_ux', ['Figma', 'Design System', 'UX Audit'], 'middle'),
       voiceEnabled: false,
+      interviewConfig: makeDefaultInterviewConfig('middle', 'uz', ['Figma', 'Design System', 'UX Audit', 'Prototyping']),
       createdAt: '2026-02-12T12:40:00.000Z',
+      isDemo: true,
+    },
+    {
+      id: 'vac-frontend-1',
+      companyId: 'comp-algorix',
+      title: 'Frontend React & TypeScript Developer',
+      track: 'it_software',
+      legacyDirection: 'frontend',
+      level: 'middle',
+      description: 'React, TypeScript va zamonaviy UI performance optimizatsiyasi bo‘yicha amaliy baholash.',
+      skills: ['React', 'TypeScript', 'Next.js', 'REST API', 'Performance'],
+      deadlineDays: 7,
+      maxCandidates: 35,
+      language: 'uz',
+      inviteToken: 'react-fe-2026',
+      status: 'active',
+      rubric: DEFAULT_RUBRIC,
+      tasks: generateStarterTasks('Frontend React & TypeScript Developer', 'it_software', ['React', 'TypeScript', 'Performance'], 'middle'),
+      voiceEnabled: true,
+      interviewConfig: makeDefaultInterviewConfig('middle', 'uz', ['React', 'TypeScript', 'Next.js', 'REST API', 'Performance']),
+      createdAt: '2026-02-14T10:00:00.000Z',
+      isDemo: true,
+    },
+    {
+      id: 'vac-support-1',
+      companyId: 'comp-algorix',
+      title: 'Customer Support & Retention Specialist',
+      track: 'sales_support',
+      legacyDirection: 'marketing',
+      level: 'junior',
+      description: 'Mijozlar murojaatini yumshatish, SLA nazorati va Voice AI eskalatsiya simulyatsiyasi.',
+      skills: ['Customer Empathy', 'SLA Resolution', 'CRM', 'De-escalation'],
+      deadlineDays: 5,
+      maxCandidates: 25,
+      language: 'uz',
+      inviteToken: 'support-sla-2026',
+      status: 'active',
+      rubric: DEFAULT_RUBRIC,
+      tasks: generateStarterTasks('Customer Support & Retention Specialist', 'sales_support', ['Customer Empathy', 'SLA Resolution', 'CRM'], 'junior'),
+      voiceEnabled: true,
+      interviewConfig: makeDefaultInterviewConfig('junior', 'uz', ['Customer Empathy', 'SLA Resolution', 'CRM', 'De-escalation']),
+      createdAt: '2026-02-16T09:00:00.000Z',
       isDemo: true,
     },
   ];
@@ -343,6 +401,9 @@ function makeSeedState(): PlatformState {
       phone: '+998 90 *** ** 67',
       status: 'recommended',
       totalScore: 91,
+      interviewScore: 88,
+      practicalScore: 93,
+      sessionId: 'sess-demo-jasur',
       competencies: [
         { criterionId: 'tech', label: DEFAULT_RUBRIC[0].label, score: 28, weight: 30, evidence: 'EXPLAIN ANALYZE va B-Tree/Composite indekslashni aniq tushuntirdi.' },
         { criterionId: 'practice', label: DEFAULT_RUBRIC[1].label, score: 27, weight: 30, evidence: 'FastAPI + Redis TTL jitter arxitekturasini to‘g‘ri loyihaladi.' },
@@ -417,6 +478,9 @@ function makeSeedState(): PlatformState {
       email: 'shahzod.s@example.uz',
       status: 'completed',
       totalScore: 84,
+      interviewScore: 82,
+      practicalScore: 86,
+      sessionId: 'sess-demo-shahzod',
       competencies: [
         { criterionId: 'tech', label: DEFAULT_RUBRIC[0].label, score: 25, weight: 30, evidence: 'SPIN savollar texnikasini e’tirozga javobda ishlatdi.' },
         { criterionId: 'practice', label: DEFAULT_RUBRIC[1].label, score: 25, weight: 30, evidence: 'Voice AI mijoz bilan xotirjam muzokara olib bordi.' },
@@ -490,6 +554,7 @@ function makeSeedState(): PlatformState {
       email: 'otabek.dev@example.uz',
       status: 'in_progress',
       totalScore: null,
+      sessionId: 'sess-demo-otabek',
       competencies: [],
       strengths: [],
       improvements: [],
@@ -520,6 +585,414 @@ function makeSeedState(): PlatformState {
     },
   ];
 
+  const interviewSessions: AgentInterviewSession[] = [
+    {
+      id: 'sess-demo-jasur',
+      companyId: 'comp-algorix',
+      vacancyId: 'vac-backend-1',
+      candidateId: 'cand-1',
+      candidateName: 'Jasur Karimov',
+      candidateEmail: 'jasur.k@example.uz',
+      language: 'uz',
+      phase: 'analyze',
+      consent: {
+        aiAssessmentAccepted: true,
+        voiceProcessingAccepted: true,
+        fairnessNoticeRead: true,
+        consentedAt: '2026-02-20T13:55:00.000Z',
+        dataRetentionDays: 90,
+      },
+      memory: {
+        candidateName: 'Jasur Karimov',
+        verifiedSkills: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker'],
+        strongTopics: ['PostgreSQL Indexing', 'Redis Caching'],
+        topicsNeedingVerification: ['N+1 Query Elimination'],
+        mentionedProjects: ['FinTech Billing API (420ms -> 85ms latency reduction)'],
+        selfReportedWeaknesses: ['Kubernetes autoscaling monitoring'],
+        turnsCompleted: 4,
+      },
+      turns: [
+        {
+          id: 'jasur-t0',
+          turnIndex: 0,
+          stage: 'greeting',
+          targetCompetency: 'Intro',
+          aiQuestion: 'Assalomu alaykum! ToWork platformasiga xush kelibsiz. Men sizga ushbu lavozim uchun tayyorgarlik va baholash jarayonida yordam beradigan AI suhbatdoshingizman. Tayyormisiz?',
+          candidateAnswer: 'Va alaykum assalom, ha tayyorman. 3 yildan beri Python va FastAPI da backend tizimlar yarataman.',
+          answerMode: 'voice',
+          detectedLanguage: 'uz',
+          answerSignal: 'strong',
+          detectedSkills: ['Python', 'FastAPI'],
+          evidenceQuote: '3 yildan beri Python va FastAPI da backend tizimlar yarataman.',
+          timestamp: '2026-02-20T13:56:00.000Z',
+        },
+        {
+          id: 'jasur-t1',
+          turnIndex: 1,
+          stage: 'projects',
+          targetCompetency: 'PostgreSQL',
+          aiAcknowledgment: '3 yillik FastAPI tajribasi ajoyib.',
+          aiQuestion: 'Eng murakkab PostgreSQL loyihangiz va optimallashtirish natijangiz haqida gapirib bering.',
+          adaptationReason: 'Chuqurroq savol: kuchli tajriba tilga olindi',
+          candidateAnswer: 'To‘lov API da EXPLAIN ANALYZE bilan Seq Scan topib, composite indeks va Redis TTL jitter qo‘shib javob vaqtini 420ms dan 85ms ga tushirdim.',
+          answerMode: 'voice',
+          detectedLanguage: 'uz',
+          answerSignal: 'strong',
+          detectedSkills: ['PostgreSQL', 'Redis'],
+          evidenceQuote: 'EXPLAIN ANALYZE bilan composite indeks va Redis TTL jitter qo‘shib 420ms -> 85ms.',
+          timestamp: '2026-02-20T13:58:00.000Z',
+        },
+        {
+          id: 'jasur-t2',
+          turnIndex: 2,
+          stage: 'problem_solving',
+          targetCompetency: 'Incident Management',
+          aiAcknowledgment: 'Aniq metrikalar (420ms -> 85ms) juda qimmatli.',
+          aiQuestion: 'Production da 502/504 xatolar ko‘paygan vaziyatda qanday qadamlar bilan muammoni hal qilgansiz?',
+          adaptationReason: 'Real muammoni yechish tajribasini tekshirish',
+          candidateAnswer: 'Avval rollback qildim, loglardan timeout sababini topib httpx timeout va idempotency key qo‘ydim, keyin post-mortem yozdik.',
+          answerMode: 'text',
+          detectedLanguage: 'uz',
+          answerSignal: 'strong',
+          detectedSkills: ['Docker'],
+          evidenceQuote: 'rollback + httpx timeout + idempotency key + post-mortem.',
+          timestamp: '2026-02-20T14:01:00.000Z',
+        },
+        {
+          id: 'jasur-t3',
+          turnIndex: 3,
+          stage: 'strengths_gaps',
+          targetCompetency: 'Growth Areas',
+          aiAcknowledgment: 'Tizimli incident yondashuvi.',
+          aiQuestion: 'Qaysi mavzuni amaliyotda yana chuqurlashtirmoqchisiz?',
+          adaptationReason: 'Amaliy test fokusini aniqlash',
+          candidateAnswer: 'N+1 SQL batch so‘rovlarni murakkab JOIN bilan yozish va Kubernetes monitoringni kuchaytirmoqchiman.',
+          answerMode: 'text',
+          detectedLanguage: 'uz',
+          answerSignal: 'moderate',
+          detectedSkills: ['SQL'],
+          topicToVerify: 'N+1 Query Optimization',
+          evidenceQuote: 'N+1 SQL batch so‘rovlar va Kubernetes monitoring.',
+          timestamp: '2026-02-20T14:03:00.000Z',
+        },
+      ],
+      elapsedInterviewSeconds: 420,
+      intelligenceProfile: {
+        experienceOverview: '3 yillik Python / FastAPI va PostgreSQL production tajribasiga ega Middle Backend muhandis.',
+        detectedTechnologies: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker', 'SQL'],
+        practicalExperiences: ['To‘lov API kechikishini 420ms dan 85ms ga tushirish'],
+        strongCompetencies: [
+          { competency: 'PostgreSQL Indexing', evidence: 'EXPLAIN ANALYZE va composite indeks bilan 420ms -> 85ms.', turnRef: 2 },
+          { competency: 'Incident Recovery', evidence: 'Rollback, timeout va idempotency key qo‘llanilgan.', turnRef: 3 },
+        ],
+        needsVerificationCompetencies: [
+          { competency: 'N+1 Query Optimization', reason: 'Nomzod murakkab JOIN optimizatsiyasini chuqurlashtirishni qayd etdi.', turnRef: 4 },
+        ],
+        growthGoals: ['Kubernetes monitoring va batch SQL'],
+        keyAnswerHighlights: [
+          { turnRef: 2, questionSummary: 'PostgreSQL optimization', takeaway: 'EXPLAIN ANALYZE + Redis TTL jitter (420ms -> 85ms)' },
+          { turnRef: 3, questionSummary: 'Production 502/504', takeaway: 'Rollback + idempotency key + post-mortem' },
+        ],
+        estimatedLevel: 'middle',
+        recommendedTestFocus: ['N+1 Query Optimization', 'Redis TTL Jitter'],
+        generatedByAi: false,
+      },
+      personalizedTasks: [
+        {
+          id: 'demo-pt-jasur-1',
+          title: 'N+1 so‘rov va sekin endpointni optimallashtirish',
+          simulationType: 'code_debug',
+          targetCompetency: 'N+1 Query Optimization',
+          personalizationReason: 'Suhbatning 4-javobiga asoslanib amaliy SQL/FastAPI optimizatsiyasi tekshirildi.',
+          scenario: '/api/vacancies/{id}/candidates endpointi 10,000 qatorda 2.4s ishlayapti.',
+          starterArtifact: 'for cand in candidates:\n    scores = await db.fetch_all("SELECT * FROM competency_scores WHERE candidate_id = $1", cand["id"])',
+          expectedOutcome: 'JOIN / IN batch query, keyset pagination va Redis TTL kesh.',
+          constraints: ['Parameterized SQL', 'No breaking response change'],
+          timeLimitMinutes: 15,
+          rubricCriteria: [{ criterion: 'N+1 Fix', maxPoints: 50 }, { criterion: 'Index & Cache', maxPoints: 50 }],
+          difficulty: 'middle',
+        },
+      ],
+      submissions: [
+        {
+          taskId: 'demo-pt-jasur-1',
+          solutionText: 'Sikldagi so‘rov o‘rniga WHERE candidate_id = ANY($1) batch query va LIMIT 50 pagination ishlatdim, composite index (vacancy_id, created_at) va Redis TTL jitter 60s qo‘shdim.',
+          artifactEdit: 'SELECT c.*, s.* FROM candidates c LEFT JOIN competency_scores s ON s.candidate_id = c.id WHERE c.vacancy_id = $1 LIMIT 50;',
+          timeSpentSeconds: 510,
+          submittedAt: '2026-02-20T14:22:00.000Z',
+        },
+      ],
+      interviewReport: {
+        overallInterviewScore: 88,
+        summary: 'Suhbatda aniq metrikalar va tizimli fikrlash namoyish etildi.',
+        qaBreakdown: [
+          { turnRef: 1, stage: 'greeting', competency: 'Intro', signal: 'strong', evidenceNote: '3 yil Python/FastAPI tajriba' },
+          { turnRef: 2, stage: 'projects', competency: 'PostgreSQL', signal: 'strong', evidenceNote: '420ms -> 85ms EXPLAIN ANALYZE' },
+          { turnRef: 3, stage: 'problem_solving', competency: 'Incident Management', signal: 'strong', evidenceNote: 'Rollback + idempotency key' },
+          { turnRef: 4, stage: 'strengths_gaps', competency: 'Growth Areas', signal: 'moderate', evidenceNote: 'N+1 & K8s monitoring' },
+        ],
+        identifiedCompetencies: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker'],
+        followUpTopics: ['Kubernetes autoscaling monitoring'],
+        generatedByAi: false,
+      },
+      practicalReport: {
+        overallPracticalScore: 93,
+        summary: 'N+1 muammosi LEFT JOIN va pagination bilan to‘g‘ri hal qilindi.',
+        taskResults: [
+          {
+            taskId: 'demo-pt-jasur-1',
+            taskTitle: 'N+1 so‘rov va sekin endpointni optimallashtirish',
+            score: 93,
+            completedItems: ['Batch/JOIN query', 'Composite index', 'Redis TTL jitter'],
+            errorsOrGaps: ['Keyset pagination afzalligini ham qayd etish mumkin'],
+            problemSolvingNote: 'Toza va xavfsiz SQL optimizatsiyasi.',
+          },
+        ],
+        generatedByAi: false,
+      },
+      finalReport: {
+        totalScore: 91,
+        interviewScore: 88,
+        practicalScore: 93,
+        competencies: [
+          { criterionId: 'tech', label: DEFAULT_RUBRIC[0].label, weight: 30, score: 28, interviewEvidence: 'EXPLAIN ANALYZE tahlili (2-javob).', practicalEvidence: 'Composite index va batch query.' },
+          { criterionId: 'practice', label: DEFAULT_RUBRIC[1].label, weight: 30, score: 27, interviewEvidence: 'Redis TTL jitter tajribasi.', practicalEvidence: 'N+1 xatolik amalda bartaraf etildi.' },
+          { criterionId: 'problem', label: DEFAULT_RUBRIC[2].label, weight: 20, score: 18, interviewEvidence: 'Rollback va post-mortem.', practicalEvidence: 'Pagination va xavfsiz parametrlar.' },
+          { criterionId: 'comm', label: DEFAULT_RUBRIC[3].label, weight: 10, score: 9, interviewEvidence: 'Qisqa, dalilli javoblar.', practicalEvidence: 'Tushunarli arxitektura izohi.' },
+          { criterionId: 'analysis', label: DEFAULT_RUBRIC[4].label, weight: 10, score: 9, interviewEvidence: '420ms -> 85ms o‘lchovi.', practicalEvidence: 'Sekin endpoint tahlili.' },
+        ],
+        strengths: ['PostgreSQL optimizatsiyasi kuchli', 'Production incident boshqaruvi tizimli'],
+        areasToDevelop: ['Kubernetes monitoring tafsilotlarini chuqurlashtirish'],
+        evidenceSummary: 'Umumiy natija: 91/100 (Suhbat: 88 • Amaliy test: 93).',
+        hrRecommendation: 'Tech Lead bilan yakuniy bosqichga tavsiya etiladi (qaror HR da).',
+        generatedByAi: false,
+      },
+      poweredByAi: false,
+      createdAt: '2026-02-20T13:55:00.000Z',
+      updatedAt: '2026-02-20T14:25:00.000Z',
+      completedAt: '2026-02-20T14:25:00.000Z',
+      isDemo: true,
+    },
+    {
+      id: 'sess-demo-shahzod',
+      companyId: 'comp-algorix',
+      vacancyId: 'vac-sales-1',
+      candidateId: 'cand-4',
+      candidateName: 'Shahzod Tursunov',
+      candidateEmail: 'shahzod.s@example.uz',
+      language: 'uz',
+      phase: 'analyze',
+      consent: {
+        aiAssessmentAccepted: true,
+        voiceProcessingAccepted: true,
+        fairnessNoticeRead: true,
+        consentedAt: '2026-02-23T11:30:00.000Z',
+        dataRetentionDays: 90,
+      },
+      memory: {
+        candidateName: 'Shahzod Tursunov',
+        verifiedSkills: ['B2B', 'SPIN', 'Negotiation', 'CRM'],
+        strongTopics: ['Objection Handling'],
+        topicsNeedingVerification: ['Pilot Closing'],
+        mentionedProjects: ['SaaS CRM 18 ta korporativ shartnoma yopilishi'],
+        selfReportedWeaknesses: ['Bitimni tezroq yopish'],
+        turnsCompleted: 3,
+      },
+      turns: [
+        {
+          id: 'shahzod-t0',
+          turnIndex: 0,
+          stage: 'greeting',
+          targetCompetency: 'Intro',
+          aiQuestion: 'Assalomu alaykum! ToWork platformasiga xush kelibsiz. Men virtual AI suhbatdoshingizman. B2B savdo tajribangiz haqida qisqacha ayting.',
+          candidateAnswer: '2 yildan beri SaaS B2B savdoda ishlayman, 18 ta korporativ mijozni jalb qilganman.',
+          answerMode: 'voice',
+          detectedLanguage: 'uz',
+          answerSignal: 'strong',
+          detectedSkills: ['B2B', 'CRM'],
+          evidenceQuote: '2 yil SaaS B2B savdo, 18 ta korporativ mijoz.',
+          timestamp: '2026-02-23T11:32:00.000Z',
+        },
+        {
+          id: 'shahzod-t1',
+          turnIndex: 1,
+          stage: 'domain_knowledge',
+          targetCompetency: 'Objection Handling',
+          aiAcknowledgment: '18 ta korporativ mijoz yaxshi natija.',
+          aiQuestion: 'Mijoz “raqobatchingiz arzonroq” desa qanday javob berasiz?',
+          adaptationReason: 'Asosiy sotuv kompetensiyasini tekshirish',
+          candidateAnswer: 'Narxni darhol tushirmayman, SPIN savollar bilan ularning vaqt yo‘qotishini hisoblab ROI ko‘rsataman.',
+          answerMode: 'voice',
+          detectedLanguage: 'uz',
+          answerSignal: 'strong',
+          detectedSkills: ['SPIN', 'Negotiation'],
+          evidenceQuote: 'SPIN savollar va ROI hisob-kitobi bilan javob.',
+          timestamp: '2026-02-23T11:36:00.000Z',
+        },
+      ],
+      elapsedInterviewSeconds: 300,
+      intelligenceProfile: {
+        experienceOverview: 'B2B SaaS muzokara va e’tirozlarni yopishda kuchli amaliy tajribaga ega.',
+        detectedTechnologies: ['B2B', 'SPIN', 'Negotiation', 'CRM'],
+        practicalExperiences: ['18 ta korporativ SaaS bitimi'],
+        strongCompetencies: [
+          { competency: 'Objection Handling', evidence: 'SPIN va ROI asosli muzokara.', turnRef: 2 },
+        ],
+        needsVerificationCompetencies: [
+          { competency: 'Closing Speed', reason: 'Jonli AI mijoz bilan narx e’tirozini yopishni sinash.', turnRef: 2 },
+        ],
+        growthGoals: ['Bitimni pilot taklifi bilan tez yopish'],
+        keyAnswerHighlights: [
+          { turnRef: 2, questionSummary: 'Narx e’tirozi', takeaway: 'Chegirma bermasdan ROI bilan qiymat asoslash' },
+        ],
+        estimatedLevel: 'middle',
+        recommendedTestFocus: ['Sales Price Objection Role-Play'],
+        generatedByAi: false,
+      },
+      personalizedTasks: [
+        {
+          id: 'demo-pt-shahzod-1',
+          title: 'Jonli AI Mijoz: narx bo‘yicha e’tirozni yopish',
+          simulationType: 'sales_roleplay',
+          targetCompetency: 'Objection Handling',
+          personalizationReason: 'Narx e’tirozini amaliy ovozli/matnli role-play da sinash.',
+          scenario: 'HR direktor $149/oy tarifni qimmat deb hisoblayapti.',
+          starterArtifact: '«Nega oddiy test saytlaridan ko‘ra aynan sizga $149 to‘lashimiz kerak?»',
+          expectedOutcome: 'Empathy + ROI + 14 kunlik pilot taklifi.',
+          constraints: ['Chegirmasiz asoslash'],
+          timeLimitMinutes: 12,
+          rubricCriteria: [{ criterion: 'Value & ROI', maxPoints: 50 }, { criterion: 'Closing', maxPoints: 50 }],
+          difficulty: 'middle',
+        },
+      ],
+      submissions: [
+        {
+          taskId: 'demo-pt-shahzod-1',
+          solutionText: 'Mijozga noto‘g‘ri yollash narxini ko‘rsatib, 14 kunlik pilot sinovni taklif qildim.',
+          roleplayTranscript: [
+            { sender: 'client_ai', text: '«Nega oddiy test saytlaridan ko‘ra aynan sizga $149 to‘lashimiz kerak?»', timestamp: '11:42' },
+            { sender: 'candidate', text: 'Tushunaman. Bir oy ichida 30 ta nomzodni qo‘lda saralashga 20 soat ketadi. 14 kunlik pilot orqali o‘zingiz ROI ni ko‘rishingiz mumkin.', timestamp: '11:44' },
+            { sender: 'client_ai', text: 'Asosli chiqdi. Iltimos, 14 kunlik pilot taklifini yuboring.', timestamp: '11:45' },
+          ],
+          timeSpentSeconds: 360,
+          submittedAt: '2026-02-23T12:04:00.000Z',
+        },
+      ],
+      interviewReport: {
+        overallInterviewScore: 82,
+        summary: 'Muzokara nazariyasi va B2B tajribasi aniq ifodalangan.',
+        qaBreakdown: [
+          { turnRef: 1, stage: 'greeting', competency: 'Intro', signal: 'strong', evidenceNote: '18 ta B2B mijoz' },
+          { turnRef: 2, stage: 'domain_knowledge', competency: 'Objection Handling', signal: 'strong', evidenceNote: 'SPIN + ROI yondashuvi' },
+        ],
+        identifiedCompetencies: ['B2B', 'SPIN', 'Negotiation', 'CRM'],
+        followUpTopics: ['Enterprise yillik shartnoma yopish'],
+        generatedByAi: false,
+      },
+      practicalReport: {
+        overallPracticalScore: 86,
+        summary: 'Jonli AI mijoz e’tirozi chegirmasiz, ROI va pilot taklifi bilan hal qilindi.',
+        taskResults: [
+          {
+            taskId: 'demo-pt-shahzod-1',
+            taskTitle: 'Jonli AI Mijoz: narx bo‘yicha e’tirozni yopish',
+            score: 86,
+            completedItems: ['Empathy', 'ROI qiymat asoslash', 'Pilot CTA'],
+            errorsOrGaps: ['Aniq SLA raqamini ham keltirish mumkin'],
+            problemSolvingNote: 'Xotirjam va natijaga yo‘naltirilgan muzokara.',
+          },
+        ],
+        generatedByAi: false,
+      },
+      finalReport: {
+        totalScore: 84,
+        interviewScore: 82,
+        practicalScore: 86,
+        competencies: [
+          { criterionId: 'tech', label: DEFAULT_RUBRIC[0].label, weight: 30, score: 25, interviewEvidence: 'SPIN savollar.', practicalEvidence: 'ROI argumenti.' },
+          { criterionId: 'practice', label: DEFAULT_RUBRIC[1].label, weight: 30, score: 25, interviewEvidence: '18 ta B2B mijoz.', practicalEvidence: 'AI mijoz pilotga rozi bo‘ldi.' },
+          { criterionId: 'problem', label: DEFAULT_RUBRIC[2].label, weight: 20, score: 16, interviewEvidence: 'Narx e’tirozini tahlil qilish.', practicalEvidence: 'Chegirmasiz yechim.' },
+          { criterionId: 'comm', label: DEFAULT_RUBRIC[3].label, weight: 10, score: 9, interviewEvidence: 'Professional muloqot.', practicalEvidence: 'Hurmatli va aniq javob.' },
+          { criterionId: 'analysis', label: DEFAULT_RUBRIC[4].label, weight: 10, score: 9, interviewEvidence: 'Mijoz byudjetini baholash.', practicalEvidence: '20 soat tejalish hisobi.' },
+        ],
+        strengths: ['E’tirozlar bilan ishlash kuchli', 'Pilot taklifi orqali yopish'],
+        areasToDevelop: ['Enterprise SLA tafsilotlari'],
+        evidenceSummary: 'Umumiy: 84/100 (Suhbat: 82 • Amaliy: 86).',
+        hrRecommendation: 'HR ko‘rib chiqishi uchun tavsiya etiladi.',
+        generatedByAi: false,
+      },
+      poweredByAi: false,
+      createdAt: '2026-02-23T11:30:00.000Z',
+      updatedAt: '2026-02-23T12:05:00.000Z',
+      completedAt: '2026-02-23T12:05:00.000Z',
+      isDemo: true,
+    },
+    {
+      id: 'sess-demo-otabek',
+      companyId: 'comp-algorix',
+      vacancyId: 'vac-backend-1',
+      candidateId: 'cand-7',
+      candidateName: 'Otabek Xolmatov',
+      candidateEmail: 'otabek.dev@example.uz',
+      language: 'uz',
+      phase: 'assess',
+      consent: {
+        aiAssessmentAccepted: true,
+        voiceProcessingAccepted: false,
+        fairnessNoticeRead: true,
+        consentedAt: '2026-02-25T10:15:00.000Z',
+        dataRetentionDays: 90,
+      },
+      memory: {
+        candidateName: 'Otabek Xolmatov',
+        verifiedSkills: ['Python', 'Django'],
+        strongTopics: ['REST API'],
+        topicsNeedingVerification: ['PostgreSQL Indexing'],
+        mentionedProjects: ['Inventory CRM'],
+        selfReportedWeaknesses: [],
+        turnsCompleted: 2,
+      },
+      turns: [
+        {
+          id: 'otabek-t0',
+          turnIndex: 0,
+          stage: 'greeting',
+          targetCompetency: 'Intro',
+          aiQuestion: 'Assalomu alaykum! ToWork platformasiga xush kelibsiz. Tajribangiz haqida ayting.',
+          candidateAnswer: 'Python va Django bilan 1 yildan beri ishlayman.',
+          answerMode: 'text',
+          detectedLanguage: 'uz',
+          answerSignal: 'moderate',
+          detectedSkills: ['Python', 'Django'],
+          evidenceQuote: 'Python va Django 1 yil.',
+          timestamp: '2026-02-25T10:17:00.000Z',
+        },
+      ],
+      elapsedInterviewSeconds: 185,
+      personalizedTasks: [
+        {
+          id: 'demo-pt-otabek-1',
+          title: 'Sekin SQL so‘rovini tekshirish',
+          simulationType: 'code_debug',
+          targetCompetency: 'PostgreSQL Indexing',
+          personalizationReason: 'Indekslash bo‘yicha amaliy ko‘nikmani aniqlash.',
+          scenario: '100k qatorli jadvalda filter sekin ishlamoqda.',
+          starterArtifact: 'SELECT * FROM orders WHERE status = $1 ORDER BY created_at DESC;',
+          expectedOutcome: 'Composite index va keyset pagination.',
+          constraints: ['Xavfsiz SQL'],
+          timeLimitMinutes: 15,
+          rubricCriteria: [{ criterion: 'Indexing', maxPoints: 100 }],
+          difficulty: 'junior',
+        },
+      ],
+      submissions: [],
+      poweredByAi: false,
+      createdAt: '2026-02-25T10:15:00.000Z',
+      updatedAt: '2026-02-25T10:25:00.000Z',
+      isDemo: true,
+    },
+  ];
+
   const auditLogs: AuditLogEntry[] = [
     { id: 'log-1', companyId: 'comp-algorix', actorName: 'Dilshoda Karimova', action: 'VACANCY_CREATED', target: 'Senior Python Backend Engineer', createdAt: '2026-02-02T10:00:00.000Z' },
     { id: 'log-2', companyId: 'comp-algorix', actorName: 'ToWork AI Engine', action: 'ASSESSMENT_SCORED', target: 'Jasur Karimov (91/100)', createdAt: '2026-02-20T14:25:00.000Z' },
@@ -534,24 +1007,64 @@ function makeSeedState(): PlatformState {
     candidates,
     auditLogs,
     plans: PLANS,
+    interviewSessions,
   };
 }
 
 export function loadPlatformState(): PlatformState {
   try {
+    const seed = makeSeedState();
     const raw = window.localStorage.getItem(PLATFORM_STORAGE_KEY);
     if (!raw) {
-      const seed = makeSeedState();
       window.localStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(seed));
       return seed;
     }
-    const parsed = JSON.parse(raw) as PlatformState;
+    const parsed = JSON.parse(raw) as Partial<PlatformState>;
     if (!parsed || !Array.isArray(parsed.vacancies) || !Array.isArray(parsed.candidates)) {
-      const seed = makeSeedState();
       window.localStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(seed));
       return seed;
     }
-    return parsed;
+
+    // Backwards-compatible migration for existing saved workspaces
+    const existingVacIds = new Set(parsed.vacancies.map((v) => v.id));
+    const missingDemoVacs = seed.vacancies.filter(
+      (v) => (v.id === 'vac-frontend-1' || v.id === 'vac-support-1') && !existingVacIds.has(v.id)
+    );
+    const migratedVacancies = [...parsed.vacancies, ...missingDemoVacs].map((v) => ({
+      ...v,
+      interviewConfig:
+        v.interviewConfig ?? makeDefaultInterviewConfig(v.level, v.language, v.skills),
+    }));
+
+    const migratedSessions = Array.isArray(parsed.interviewSessions)
+      ? parsed.interviewSessions
+      : seed.interviewSessions;
+
+    const migratedState: PlatformState = {
+      companies: Array.isArray(parsed.companies) ? parsed.companies : seed.companies,
+      activeCompanyId: parsed.activeCompanyId ?? seed.activeCompanyId,
+      vacancies: migratedVacancies,
+      candidates: parsed.candidates.map((c) => {
+        if (!c.sessionId) {
+          const matchedSess = migratedSessions.find((s) => s.candidateId === c.id);
+          if (matchedSess) {
+            return {
+              ...c,
+              sessionId: matchedSess.id,
+              interviewScore: c.interviewScore ?? matchedSess.finalReport?.interviewScore ?? null,
+              practicalScore: c.practicalScore ?? matchedSess.finalReport?.practicalScore ?? null,
+            };
+          }
+        }
+        return c;
+      }),
+      auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : seed.auditLogs,
+      plans: Array.isArray(parsed.plans) ? parsed.plans : PLANS,
+      interviewSessions: migratedSessions,
+    };
+
+    window.localStorage.setItem(PLATFORM_STORAGE_KEY, JSON.stringify(migratedState));
+    return migratedState;
   } catch {
     return makeSeedState();
   }
@@ -584,6 +1097,8 @@ export function createVacancyInStore(
     language: Language;
     rubric: CompetencyCriterion[];
     voiceEnabled: boolean;
+    interviewDurationMinutes?: number;
+    interviewMaxQuestions?: number;
     actorName: string;
   }
 ): PlatformState {
@@ -612,6 +1127,13 @@ export function createVacancyInStore(
     rubric: input.rubric,
     tasks: generateStarterTasks(input.title.trim(), input.track, input.skills, input.level),
     voiceEnabled: input.voiceEnabled,
+    interviewConfig: {
+      durationMinutes: input.interviewDurationMinutes ?? 8,
+      maxQuestions: input.interviewMaxQuestions ?? 6,
+      difficulty: input.level,
+      language: input.language,
+      focusCompetencies: input.skills.filter(Boolean).slice(0, 6),
+    },
     createdAt: new Date().toISOString(),
     isDemo: false,
   };
@@ -871,4 +1393,256 @@ export function exportCandidatesCsv(candidates: CandidateRecord[], vacancies: Va
   link.download = `towork-uz-candidates-${Date.now()}.csv`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+// =============================================================================
+// AI Interview Agent Session Helpers (checkpoint, sync to HR, privacy deletion)
+// =============================================================================
+
+export function findResumableSession(
+  state: PlatformState,
+  vacancyId: string,
+  candidateEmail: string
+): AgentInterviewSession | null {
+  const normalizedEmail = candidateEmail.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+  return (
+    state.interviewSessions.find(
+      (s) =>
+        s.vacancyId === vacancyId &&
+        s.candidateEmail === normalizedEmail &&
+        s.phase !== 'analyze' &&
+        s.turns.some((t) => Boolean(t.candidateAnswer))
+    ) ?? null
+  );
+}
+
+export function upsertInterviewSessionInStore(
+  state: PlatformState,
+  session: AgentInterviewSession
+): PlatformState {
+  const existingIdx = state.interviewSessions.findIndex((s) => s.id === session.id);
+  const previouslyCompleted =
+    existingIdx >= 0 && state.interviewSessions[existingIdx].phase === 'analyze';
+
+  const nextSessions =
+    existingIdx >= 0
+      ? state.interviewSessions.map((s) => (s.id === session.id ? session : s))
+      : [session, ...state.interviewSessions];
+
+  let nextCandidates = state.candidates;
+  let nextCompanies = state.companies;
+  let nextLogs = state.auditLogs;
+
+  // Sync completed session to CandidateRecord & increment usage counter once
+  if (session.phase === 'analyze' && session.finalReport) {
+    const fr = session.finalReport;
+    const matchCand = state.candidates.find(
+      (c) =>
+        c.sessionId === session.id ||
+        (session.candidateId && c.id === session.candidateId) ||
+        (c.companyId === session.companyId &&
+          c.vacancyId === session.vacancyId &&
+          c.email.toLowerCase() === session.candidateEmail.toLowerCase())
+    );
+
+    const mappedCompetencies = fr.competencies.map((comp) => ({
+      criterionId: comp.criterionId,
+      label: comp.label,
+      score: comp.score,
+      weight: comp.weight,
+      evidence: `Suhbat: ${comp.interviewEvidence} | Amaliy: ${comp.practicalEvidence}`,
+    }));
+
+    if (matchCand) {
+      nextCandidates = state.candidates.map((c) =>
+        c.id === matchCand.id
+          ? {
+              ...c,
+              sessionId: session.id,
+              status: c.hrDecision === 'pending' ? 'completed' : c.status,
+              totalScore: fr.totalScore,
+              interviewScore: fr.interviewScore,
+              practicalScore: fr.practicalScore,
+              competencies: mappedCompetencies,
+              strengths: fr.strengths,
+              improvements: fr.areasToDevelop,
+              aiSummary: fr.evidenceSummary,
+              completedAt: session.completedAt ?? new Date().toISOString(),
+              isDemo: false,
+            }
+          : c
+      );
+    } else {
+      const newCandidate: CandidateRecord = {
+        id: session.candidateId ?? `cand-${Date.now()}`,
+        companyId: session.companyId,
+        vacancyId: session.vacancyId,
+        fullName: session.candidateName,
+        email: session.candidateEmail,
+        status: 'completed',
+        totalScore: fr.totalScore,
+        interviewScore: fr.interviewScore,
+        practicalScore: fr.practicalScore,
+        sessionId: session.id,
+        competencies: mappedCompetencies,
+        strengths: fr.strengths,
+        improvements: fr.areasToDevelop,
+        aiSummary: fr.evidenceSummary,
+        hrDecision: 'pending',
+        hrNote: '',
+        completedAt: session.completedAt ?? new Date().toISOString(),
+        invitedAt: session.createdAt,
+        isDemo: false,
+      };
+      nextCandidates = [newCandidate, ...state.candidates];
+    }
+
+    if (!previouslyCompleted) {
+      nextCompanies = state.companies.map((comp) =>
+        comp.id === session.companyId
+          ? { ...comp, assessmentsUsed: comp.assessmentsUsed + 1 }
+          : comp
+      );
+      nextLogs = [
+        {
+          id: `log-${Date.now()}`,
+          companyId: session.companyId,
+          actorName: session.poweredByAi ? 'Gemini AI Agent' : 'ToWork Local Agent',
+          action: 'AI_INTERVIEW_COMPLETED',
+          target: `${session.candidateName} (${fr.totalScore}/100 • Suhbat ${fr.interviewScore} / Amaliy ${fr.practicalScore})`,
+          createdAt: new Date().toISOString(),
+        },
+        ...state.auditLogs,
+      ];
+    }
+  }
+
+  const next: PlatformState = {
+    ...state,
+    companies: nextCompanies,
+    candidates: nextCandidates,
+    auditLogs: nextLogs,
+    interviewSessions: nextSessions,
+  };
+  savePlatformState(next);
+  return next;
+}
+
+export function submitCandidateSessionCommentInStore(
+  state: PlatformState,
+  sessionId: string,
+  comment: string
+): PlatformState {
+  const trimmed = comment.trim();
+  const next: PlatformState = {
+    ...state,
+    interviewSessions: state.interviewSessions.map((s) =>
+      s.id === sessionId ? { ...s, candidateComment: trimmed, updatedAt: new Date().toISOString() } : s
+    ),
+    candidates: state.candidates.map((c) =>
+      c.sessionId === sessionId ? { ...c, candidateAppeal: trimmed } : c
+    ),
+  };
+  savePlatformState(next);
+  return next;
+}
+
+export function deleteCandidateSessionInStore(
+  state: PlatformState,
+  sessionId: string
+): PlatformState {
+  const target = state.interviewSessions.find((s) => s.id === sessionId);
+  const next: PlatformState = {
+    ...state,
+    interviewSessions: state.interviewSessions.filter((s) => s.id !== sessionId),
+    candidates: state.candidates.map((c) =>
+      c.sessionId === sessionId
+        ? { ...c, sessionId: undefined, candidateAppeal: undefined, aiSummary: 'Candidate session data deleted upon request.' }
+        : c
+    ),
+    auditLogs: target
+      ? [
+          {
+            id: `log-${Date.now()}`,
+            companyId: target.companyId,
+            actorName: target.candidateName,
+            action: 'CANDIDATE_DATA_DELETED',
+            target: `Session ${sessionId}`,
+            createdAt: new Date().toISOString(),
+          },
+          ...state.auditLogs,
+        ]
+      : state.auditLogs,
+  };
+  savePlatformState(next);
+  return next;
+}
+
+export function saveHrSessionReviewInStore(
+  state: PlatformState,
+  input: {
+    sessionId: string;
+    overrideTotalScore?: number;
+    decision: HrDecision;
+    hrNote: string;
+    actorName: string;
+  }
+): PlatformState {
+  const target = state.interviewSessions.find((s) => s.id === input.sessionId);
+  if (!target) return state;
+
+  const cleanScore =
+    typeof input.overrideTotalScore === 'number' && !Number.isNaN(input.overrideTotalScore)
+      ? Math.max(0, Math.min(100, Math.round(input.overrideTotalScore)))
+      : undefined;
+
+  const nextSessions = state.interviewSessions.map((s) =>
+    s.id === input.sessionId
+      ? {
+          ...s,
+          hrOverrideTotalScore: cleanScore,
+          hrOverrideNote: input.hrNote.trim(),
+          updatedAt: new Date().toISOString(),
+        }
+      : s
+  );
+
+  const mappedStatus =
+    input.decision === 'recommended'
+      ? 'recommended'
+      : input.decision === 'rejected'
+        ? 'rejected'
+        : 'completed';
+
+  const nextCandidates = state.candidates.map((c) =>
+    c.sessionId === input.sessionId || (target.candidateId && c.id === target.candidateId)
+      ? {
+          ...c,
+          hrDecision: input.decision,
+          hrNote: input.hrNote.trim(),
+          hrOverrideScore: cleanScore ?? c.hrOverrideScore,
+          status: mappedStatus as CandidateRecord['status'],
+        }
+      : c
+  );
+
+  const next: PlatformState = {
+    ...state,
+    interviewSessions: nextSessions,
+    candidates: nextCandidates,
+    auditLogs: [
+      {
+        id: `log-${Date.now()}`,
+        companyId: target.companyId,
+        actorName: input.actorName,
+        action: 'HR_ASSESSMENT_REVIEWED',
+        target: `${target.candidateName} (${input.decision}${cleanScore !== undefined ? ` • ${cleanScore}/100` : ''})`,
+        createdAt: new Date().toISOString(),
+      },
+      ...state.auditLogs,
+    ],
+  };
+  savePlatformState(next);
+  return next;
 }

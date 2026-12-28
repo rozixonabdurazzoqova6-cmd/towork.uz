@@ -120,6 +120,7 @@ export interface B2bDict {
       overview: string;
       vacancies: string;
       candidates: string;
+      ai_interviews: string;
       analytics: string;
       settings: string;
     };
@@ -371,6 +372,7 @@ export const B2B_I18N: Record<Language, B2bDict> = {
         overview: 'Boshqaruv paneli',
         vacancies: 'Vakansiyalar',
         candidates: 'Nomzodlar',
+        ai_interviews: 'AI Suhbatlar',
         analytics: 'Analitika',
         settings: 'Sozlamalar & Tarif',
       },
@@ -614,6 +616,7 @@ export const B2B_I18N: Record<Language, B2bDict> = {
         overview: 'Дашборд',
         vacancies: 'Вакансии',
         candidates: 'Кандидаты',
+        ai_interviews: 'AI Интервью',
         analytics: 'Аналитика',
         settings: 'Настройки и Тариф',
       },
@@ -857,6 +860,7 @@ export const B2B_I18N: Record<Language, B2bDict> = {
         overview: 'Overview',
         vacancies: 'Vacancies',
         candidates: 'Candidates',
+        ai_interviews: 'AI Interviews',
         analytics: 'Analytics',
         settings: 'Settings & Billing',
       },

@@ -38,6 +38,7 @@ import { LandingSetupScreen } from './components/LandingSetupScreen';
 import { ResumeUploadScreen } from './components/ResumeUploadScreen';
 import { InterviewRoomScreen } from './components/InterviewRoomScreen';
 import { CoachingReportScreen } from './components/CoachingReportScreen';
+import { CandidateAgentWorkspace } from './components/agent/CandidateAgentWorkspace';
 
 type AppView =
   | 'landing'
@@ -67,6 +68,9 @@ export function App() {
   const [loginMode, setLoginMode] = useState<AuthMode>('login');
   const [returnView, setReturnView] = useState<AppView>('landing');
   const [invitedVacancy, setInvitedVacancy] = useState<Vacancy | null>(null);
+  const [candidateMode, setCandidateMode] = useState<'agent' | 'classic'>('agent');
+  const [agentVacancyId, setAgentVacancyId] = useState<string | undefined>(undefined);
+  const [lockInvitedVacancy, setLockInvitedVacancy] = useState(false);
 
   // Preserved 4-step AI Assessment & Resume Interview State
   const [step, setStep] = useState<AppStep>(1);
@@ -120,6 +124,8 @@ export function App() {
     if (loggedInUser.role === 'super_admin') {
       setView('super_admin');
     } else if (loggedInUser.role === 'candidate') {
+      setLockInvitedVacancy(false);
+      setCandidateMode('agent');
       setStep(1);
       setView('candidate_app');
     } else {
@@ -148,7 +154,13 @@ export function App() {
     if (track) {
       setDirection(TRACK_TO_DIRECTION[track]);
       setParsedResume(null);
+      const matchedVac = platformState.vacancies.find((v) => v.track === track && v.status === 'active');
+      setAgentVacancyId(matchedVac?.id);
+    } else {
+      setAgentVacancyId(undefined);
     }
+    setLockInvitedVacancy(false);
+    setCandidateMode('agent');
     clearUrlExtras();
     setStep(1);
     setView('candidate_app');
@@ -376,6 +388,9 @@ export function App() {
             <button
               type="button"
               onClick={() => {
+                setLockInvitedVacancy(true);
+                setAgentVacancyId(invitedVacancy.id);
+                setCandidateMode('agent');
                 setStep(2);
                 setView('candidate_app');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -391,7 +406,42 @@ export function App() {
     );
   }
 
-  // 6. PRESERVED 4-STEP AI ASSESSMENT WORKSPACE
+  // 6. NEW AI INTERVIEW AGENT WORKSPACE (default candidate mode)
+  if (view === 'candidate_app' && candidateMode === 'agent') {
+    return (
+      <CandidateAgentWorkspace
+        lang={lang}
+        onChangeLang={setLang}
+        state={platformState}
+        onStateChange={setPlatformState}
+        lockedVacancy={lockInvitedVacancy ? invitedVacancy : null}
+        initialVacancyId={agentVacancyId}
+        initialName={user?.role === 'candidate' ? user.fullName : ''}
+        initialEmail={user?.role === 'candidate' ? user.email : ''}
+        onSwitchToClassic={
+          lockInvitedVacancy
+            ? undefined
+            : () => {
+                setCandidateMode('classic');
+                setStep(1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+        }
+        onExit={() => {
+          clearUrlExtras();
+          setLockInvitedVacancy(false);
+          if (user?.role === 'company_admin') {
+            setView('company_dashboard');
+          } else {
+            setView('landing');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
+
+  // 7. PRESERVED 4-STEP CLASSIC RESUME INTERVIEW COACH
   return (
     <div
       className="relative min-h-screen overflow-x-hidden bg-[#050B1C] text-[#F5F7FF]"
@@ -430,6 +480,16 @@ export function App() {
           onLogout={handleLogout}
           t={t}
         />
+
+        <div className="no-print border-b border-white/[0.06] bg-[#0B1530]/60 px-4 py-1.5 text-center text-[11px]">
+          <button
+            type="button"
+            onClick={() => setCandidateMode('agent')}
+            className="font-semibold text-[#35D5E8] hover:underline"
+          >
+            ← {lang === 'ru' ? 'Вернуться в режим AI Interview Agent' : lang === 'en' ? 'Switch back to AI Interview Agent' : 'AI Interview Agent rejimiga qaytish'}
+          </button>
+        </div>
 
         {step === 1 && (
           <LandingSetupScreen

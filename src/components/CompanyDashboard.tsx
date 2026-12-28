@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   BarChart3,
+  Brain,
   Briefcase,
   Check,
   CheckCircle2,
@@ -33,6 +34,7 @@ import type {
   VacancyStatus,
 } from '../types/platform';
 import { B2B_I18N, TRACK_LABELS } from '../data/b2bI18n';
+import { AGENT_I18N } from '../data/agentI18n';
 import {
   DEFAULT_RUBRIC,
   createVacancyInStore,
@@ -45,8 +47,9 @@ import {
   updateVacancyStatusInStore,
 } from '../utils/platformStore';
 import { PrismMiniIcon } from './PrismLogo3D';
+import { HrAiInterviewsPanel } from './hr/HrAiInterviewsPanel';
 
-type DashboardTab = 'overview' | 'vacancies' | 'candidates' | 'analytics' | 'settings';
+type DashboardTab = 'overview' | 'vacancies' | 'candidates' | 'ai_interviews' | 'analytics' | 'settings';
 
 interface CompanyDashboardProps {
   lang: Language;
@@ -104,7 +107,10 @@ export function CompanyDashboard({
   const [vDeadline, setVDeadline] = useState(7);
   const [vMax, setVMax] = useState(30);
   const [vVoice, setVVoice] = useState(false);
+  const [vInterviewMins, setVInterviewMins] = useState(8);
+  const [vInterviewQs, setVInterviewQs] = useState(6);
   const [vRubric, setVRubric] = useState<CompetencyCriterion[]>(DEFAULT_RUBRIC);
+  const [focusSessionId, setFocusSessionId] = useState<string | null>(null);
 
   // Invite Candidate Modal
   const [showInviteModal, setShowInviteModal] = useState(false);
@@ -123,6 +129,7 @@ export function CompanyDashboard({
   const [mEmail, setMEmail] = useState('');
 
   const dict = B2B_I18N[lang];
+  const agentDict = AGENT_I18N[lang];
   const d = dict.dashboard;
   const actorName = user?.fullName ?? 'HR Admin';
 
@@ -216,6 +223,8 @@ export function CompanyDashboard({
       language: lang,
       rubric: vRubric,
       voiceEnabled: vVoice,
+      interviewDurationMinutes: vInterviewMins,
+      interviewMaxQuestions: vInterviewQs,
       actorName,
     });
     onStateChange(next);
@@ -254,6 +263,7 @@ export function CompanyDashboard({
     { id: 'overview', label: d.tabs.overview, icon: LayoutDashboard },
     { id: 'vacancies', label: d.tabs.vacancies, icon: Briefcase },
     { id: 'candidates', label: d.tabs.candidates, icon: Users },
+    { id: 'ai_interviews', label: d.tabs.ai_interviews, icon: Brain },
     { id: 'analytics', label: d.tabs.analytics, icon: BarChart3 },
     { id: 'settings', label: d.tabs.settings, icon: Settings },
   ];
@@ -714,6 +724,18 @@ export function CompanyDashboard({
             </div>
           )}
 
+          {/* AI INTERVIEWS TAB */}
+          {tab === 'ai_interviews' && (
+            <HrAiInterviewsPanel
+              lang={lang}
+              state={state}
+              actorName={actorName}
+              onStateChange={onStateChange}
+              focusSessionId={focusSessionId}
+              onClearFocus={() => setFocusSessionId(null)}
+            />
+          )}
+
           {/* ANALYTICS TAB */}
           {tab === 'analytics' && (
             <div className="mt-6 space-y-5">
@@ -947,17 +969,45 @@ export function CompanyDashboard({
             </div>
 
             {activeCandidate.totalScore !== null && (
-              <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#35D5E8]/30 bg-[#0B1530] p-4">
-                <div>
-                  <div className="text-xs text-[#9BAAC5]">Overall AI Score</div>
-                  <div className="font-mono text-3xl font-extrabold text-[#35D5E8]">
-                    {activeCandidate.totalScore} / 100
+              <div className="mt-5 space-y-3 rounded-2xl border border-[#35D5E8]/30 bg-[#0B1530] p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-[#9BAAC5]">Overall AI Score</div>
+                    <div className="font-mono text-3xl font-extrabold text-[#35D5E8]">
+                      {activeCandidate.hrOverrideScore ?? activeCandidate.totalScore} / 100
+                    </div>
                   </div>
+                  <span className={`rounded-full border px-3 py-1 text-xs font-bold ${STATUS_BADGE[activeCandidate.status]}`}>
+                    {activeCandidate.status}
+                  </span>
                 </div>
-                <span className={`rounded-full border px-3 py-1 text-xs font-bold ${STATUS_BADGE[activeCandidate.status]}`}>
-                  {activeCandidate.status}
-                </span>
+                {(typeof activeCandidate.interviewScore === 'number' || typeof activeCandidate.practicalScore === 'number') && (
+                  <div className="flex flex-wrap gap-3 border-t border-white/10 pt-2.5 text-[11px] font-mono">
+                    <span className="text-[#c4b5fd]">
+                      {agentDict.hrPanel.interviewScoreShort}: {activeCandidate.interviewScore ?? '—'}/100
+                    </span>
+                    <span className="text-emerald-300">
+                      {agentDict.hrPanel.practicalScoreShort}: {activeCandidate.practicalScore ?? '—'}/100
+                    </span>
+                  </div>
+                )}
               </div>
+            )}
+
+            {activeCandidate.sessionId && (
+              <button
+                type="button"
+                onClick={() => {
+                  const sid = activeCandidate.sessionId!;
+                  setActiveCandidate(null);
+                  setFocusSessionId(sid);
+                  setTab('ai_interviews');
+                }}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#8768FF]/45 bg-[#8768FF]/18 px-4 py-2.5 text-xs font-bold text-[#e0d7ff] hover:bg-[#8768FF]/28"
+              >
+                <Brain className="h-4 w-4 text-[#c4b5fd]" />
+                <span>{agentDict.hrPanel.viewAiTranscriptShortcut}</span>
+              </button>
             )}
 
             <p className="mt-4 text-xs leading-relaxed text-[#F5F7FF]/85">
@@ -1051,8 +1101,14 @@ export function CompanyDashboard({
                 >
                   <div className="text-sm font-bold text-[#F5F7FF]">{c.fullName}</div>
                   <div className="mt-1 font-mono text-2xl font-extrabold text-[#35D5E8]">
-                    {c.totalScore ?? '—'} / 100
+                    {c.hrOverrideScore ?? c.totalScore ?? '—'} / 100
                   </div>
+                  {(typeof c.interviewScore === 'number' || typeof c.practicalScore === 'number') && (
+                    <div className="mt-1 flex gap-2 font-mono text-[10px]">
+                      <span className="text-[#c4b5fd]">{agentDict.hrPanel.interviewScoreShort}: {c.interviewScore ?? '—'}</span>
+                      <span className="text-emerald-300">{agentDict.hrPanel.practicalScoreShort}: {c.practicalScore ?? '—'}</span>
+                    </div>
+                  )}
                   <div className="mt-4 space-y-2 text-[11px]">
                     {c.competencies.map((comp) => (
                       <div key={comp.criterionId}>
@@ -1166,6 +1222,31 @@ export function CompanyDashboard({
                     max={500}
                     value={vMax}
                     onChange={(e) => setVMax(Number(e.target.value))}
+                    className="h-10 w-full rounded-xl border border-white/15 bg-[#050B1C] px-3 text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-[#9BAAC5]">{agentDict.hrPanel.durationLabel}</label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={25}
+                    value={vInterviewMins}
+                    onChange={(e) => setVInterviewMins(Math.max(5, Math.min(25, Number(e.target.value))))}
+                    className="h-10 w-full rounded-xl border border-white/15 bg-[#050B1C] px-3 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[#9BAAC5]">{agentDict.hrPanel.questionsLabel}</label>
+                  <input
+                    type="number"
+                    min={4}
+                    max={10}
+                    value={vInterviewQs}
+                    onChange={(e) => setVInterviewQs(Math.max(4, Math.min(10, Number(e.target.value))))}
                     className="h-10 w-full rounded-xl border border-white/15 bg-[#050B1C] px-3 text-white"
                   />
                 </div>

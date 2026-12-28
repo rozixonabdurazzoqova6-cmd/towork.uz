@@ -1,4 +1,5 @@
 import type { DifficultyLevel, DirectionId, Language } from './interview';
+import type { AgentInterviewSession, VacancyInterviewConfig } from './agent';
 
 export type ProfessionTrack =
   | 'it_software'
@@ -52,6 +53,7 @@ export interface Vacancy {
   rubric: CompetencyCriterion[];
   tasks: AssessmentTask[];
   voiceEnabled: boolean;
+  interviewConfig?: VacancyInterviewConfig;
   createdAt: string;
   isDemo?: boolean;
 }
@@ -73,6 +75,11 @@ export interface CandidateRecord {
   phone?: string;
   status: CandidateStatus;
   totalScore: number | null; // 0..100
+  interviewScore?: number | null;
+  practicalScore?: number | null;
+  hrOverrideScore?: number | null;
+  sessionId?: string;
+  candidateAppeal?: string;
   competencies: CandidateCompetencyScore[];
   strengths: string[];
   improvements: string[];
@@ -134,4 +141,5 @@ export interface PlatformState {
   candidates: CandidateRecord[];
   auditLogs: AuditLogEntry[];
   plans: PlanDefinition[];
+  interviewSessions: AgentInterviewSession[];
 }
